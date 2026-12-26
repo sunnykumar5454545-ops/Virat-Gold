@@ -100,15 +100,15 @@ jobs:
                   TextView profile = pill("\uD83D\uDC64  My Profile", false);
                   add(box, profile, 16);
 
-                  add(box, text("MEMBERSHIP", 18, GOLD, true), 24);
+                  LinearLayout membershipPage = column();
                   LinearLayout fees = new LinearLayout(this);
                   LinearLayout one = plan("1 MONTH", "\u20B91200", "Tap to select", false);
                   LinearLayout three = plan("3 MONTHS", "\u20B92100", "\u2B50 Save \u20B91500", false);
                   fees.addView(one, half(0));
                   fees.addView(three, half(10));
-                  add(box, fees, 10);
+                  add(membershipPage, fees, 10);
                   TextView chosen = text("Choose your membership", 15, GREY, false);
-                  add(box, chosen, 8);
+                  add(membershipPage, chosen, 8);
                   one.setOnClickListener(v -> {
                       months = 1; amount = 1200;
                       account().edit().putString("plan", "1 Month - \u20B91200").apply();
@@ -140,17 +140,17 @@ jobs:
                           toast("No UPI app found");
                       }
                   });
-                  add(box, pay, 8);
+                  add(membershipPage, pay, 8);
 
-                  add(box, text("TIMING", 18, GOLD, true), 24);
+                  LinearLayout timingPage = column();
                   LinearLayout timing = column();
                   timing.setBackground(shape(0xFF1C1C1C, 18, 0xFF4A3B10));
                   timing.setPadding(dp(16), dp(16), dp(16), dp(16));
                   add(timing, text("\u2600\uFE0F  Morning: 5:00 - 10:00 AM", 18, WHITE, true), 0);
                   add(timing, text("\uD83C\uDF19  Evening: 4:00 - 6:00 PM", 18, WHITE, true), 12);
-                  add(box, timing, 10);
+                  add(timingPage, timing, 10);
 
-                  add(box, text("TODAY'S WORKOUT", 18, GOLD, true), 24);
+                  LinearLayout workoutPage = column();
                   // Sunday to Saturday
                   String[] plans = {
                           "REST DAY\n\nRelax and do light stretching",
@@ -163,18 +163,26 @@ jobs:
                   int day = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) - 1;
                   LinearLayout workout = column();
                   fill(workout, plans, day, false);
-                  add(box, workout, 10);
+                  add(workoutPage, workout, 10);
+
+                  TextView begin = pill("\u26A1  Start Workout", true);
+                  begin.setBackground(shape(BLUE, 16, BLUE));
+                  begin.setTextColor(WHITE);
+                  begin.setOnClickListener(v -> {
+                      if (day == 0) { toast("Today is a rest day"); return; }
+                      startWorkout(plans[day]);
+                  });
+                  add(workoutPage, begin, 12);
 
                   TextView week = pill("\uD83D\uDCC5  View full week plan", true);
                   week.setOnClickListener(v -> showWeek(plans, day));
-                  add(box, week, 8);
+                  add(workoutPage, week, 8);
 
-
-                  add(box, text("BMI CALCULATOR", 18, GOLD, true), 24);
+                  LinearLayout bmiPage = column();
                   EditText weight = input("Weight (kg)");
                   EditText height = input("Height (cm)");
-                  add(box, weight, 6);
-                  add(box, height, 6);
+                  add(bmiPage, weight, 6);
+                  add(bmiPage, height, 6);
                   TextView result = text("", 18, WHITE, true);
                   TextView calc = pill("Calculate BMI", false);
                   calc.setOnClickListener(v -> {
@@ -189,9 +197,10 @@ jobs:
                           result.setText("Enter a valid weight and height");
                       }
                   });
-                  add(box, calc, 8);
-                  add(box, result, 8);
+                  add(bmiPage, calc, 8);
+                  add(bmiPage, result, 8);
 
+                  LinearLayout contactPage = column();
                   TextView join = text("Join on WhatsApp  \u27A4", 18, DARK, true);
                   join.setBackground(shape(0xFF25D366, 40, 0xFF25D366));
                   join.setPadding(dp(16), dp(18), dp(16), dp(18));
@@ -205,7 +214,7 @@ jobs:
                           Toast.makeText(this, "WhatsApp or browser not found", Toast.LENGTH_LONG).show();
                       }
                   });
-                  add(box, join, 28);
+                  add(contactPage, join, 28);
 
                   TextView call = text("\uD83D\uDCDE  Call Us", 18, GOLD, true);
                   call.setBackground(shape(DARK, 40, GOLD));
@@ -217,9 +226,9 @@ jobs:
                           Toast.makeText(this, "No dialer found", Toast.LENGTH_LONG).show();
                       }
                   });
-                  add(box, call, 12);
+                  add(contactPage, call, 12);
 
-                  add(box, text("SUPPORT / DEVELOPER", 14, GOLD, true), 28);
+                  add(contactPage, text("SUPPORT / DEVELOPER", 14, GOLD, true), 28);
                   TextView support = text("\uD83D\uDEE0\uFE0F  6307284711 (tap to call)", 16, WHITE, false);
                   support.setBackground(shape(0xFF1C1C1C, 18, 0xFF4A3B10));
                   support.setPadding(dp(16), dp(14), dp(16), dp(14));
@@ -230,8 +239,32 @@ jobs:
                           toast("No dialer found");
                       }
                   });
-                  add(box, support, 8);
-                  add(box, text("Developed by SANI", 14, GOLD, true), 10);
+                  add(contactPage, support, 8);
+                  add(contactPage, text("Developed by SANI", 14, GOLD, true), 10);
+
+                  // Home screen: tap a tile to open its section
+                  Object[][] tiles = {
+                          {"\uD83D\uDCB3", "Membership", membershipPage}, {"\uD83D\uDD52", "Timing", timingPage},
+                          {"\uD83C\uDFCB\uFE0F", "Workout", workoutPage}, {"\u2696\uFE0F", "BMI", bmiPage},
+                          {"\uD83D\uDCDE", "Contact", contactPage}};
+                  LinearLayout row = null;
+                  for (int i = 0; i < tiles.length; i++) {
+                      if (i % 2 == 0) {
+                          row = new LinearLayout(this);
+                          add(box, row, i == 0 ? 20 : 12);
+                      }
+                      String icon = (String) tiles[i][0], label = (String) tiles[i][1];
+                      LinearLayout page = (LinearLayout) tiles[i][2];
+                      TextView tile = text(icon + "\n" + label, 20, WHITE, true);
+                      tile.setBackground(shape(0xF21A1A1A, 24, GOLD));
+                      tile.setPadding(dp(8), dp(22), dp(8), dp(22));
+                      tile.setOnClickListener(v -> v.animate().scaleX(0.92f).scaleY(0.92f).setDuration(80).withEndAction(() -> {
+                          v.setScaleX(1f);
+                          v.setScaleY(1f);
+                          openPage(label, page);
+                      }));
+                      row.addView(tile, half(i % 2 == 0 ? 0 : 12));
+                  }
 
                   ScrollView scroll = new ScrollView(this);
                   scroll.setFillViewport(true);
@@ -318,55 +351,205 @@ jobs:
                   return t;
               }
 
-              // One day: coloured header, then one row per exercise with its reps
+              private static final int NAVY = 0xFF05041A, PANEL = 0xF21A1A1A, BLUE = 0xFF2979FF;
+              private static final String[] MUSCLES = {"Rest", "Chest", "Back", "Legs", "Shoulders", "Biceps", "Triceps"};
+
+              // One day: a dark panel with a picture row for every exercise
               private void fill(LinearLayout card, String[] plans, int i, boolean today) {
                   card.removeAllViews();
-                  int color = COLORS[i];
-                  card.setBackground(shape(0xF2161616, 22, color));
-                  card.setPadding(dp(1), dp(1), dp(1), dp(12));
+                  card.setBackground(shape(PANEL, 18, today ? BLUE : PANEL));
+                  card.setPadding(dp(14), dp(16), dp(14), dp(16));
                   String[] lines = plans[i].split("\n");
 
-                  LinearLayout head = column();
-                  GradientDrawable top = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                          new int[]{color, (color & 0x00FFFFFF) | 0x55000000});
-                  float r = dp(21);
-                  top.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
-                  head.setBackground(top);
-                  head.setPadding(dp(16), dp(12), dp(16), dp(12));
-                  TextView dayName = text(DAYS[i] + (today ? "  \u2022  TODAY" : ""), 12, DARK, true);
-                  TextView title = text(lines.length > 0 ? lines[0] : "", 22, DARK, true);
-                  dayName.setGravity(Gravity.START);
+                  TextView label = text(DAYS[i] + (today ? "  \u2022  TODAY" : ""), 12, today ? BLUE : GREY, true);
+                  TextView title = text(lines[0], 22, WHITE, true);
+                  label.setGravity(Gravity.START);
                   title.setGravity(Gravity.START);
-                  head.addView(dayName);
-                  head.addView(title);
-                  card.addView(head);
+                  card.addView(label);
+                  card.addView(title);
 
-                  int number = 0;
                   for (int k = 1; k < lines.length; k++) {
                       if (lines[k].trim().isEmpty()) continue;
                       String[] part = lines[k].split(": ", 2);
                       LinearLayout row = new LinearLayout(this);
                       row.setGravity(Gravity.CENTER_VERTICAL);
-                      row.setPadding(dp(14), dp(10), dp(14), 0);
+                      row.setPadding(0, dp(14), 0, 0);
 
-                      TextView num = text(String.valueOf(++number), 12, color, true);
-                      num.setBackground(shape(DARK, 14, color));
-                      row.addView(num, new LinearLayout.LayoutParams(dp(28), dp(28)));
+                      android.view.View picture = new android.view.View(this);
+                      picture.setBackground(new Equipment(part[0]));
+                      row.addView(picture, new LinearLayout.LayoutParams(dp(64), dp(64)));
 
-                      TextView name = text(part[0], 15, WHITE, false);
+                      LinearLayout words = column();
+                      words.setPadding(dp(12), 0, dp(8), 0);
+                      TextView name = text(part[0], 16, WHITE, true);
                       name.setGravity(Gravity.START);
-                      name.setPadding(dp(10), 0, dp(8), 0);
-                      row.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
-
+                      words.addView(name);
                       if (part.length > 1) {
-                          TextView reps = text(part[1], 12, color, true);
-                          reps.setBackground(shape(0xFF262626, 12, 0xFF262626));
-                          reps.setPadding(dp(8), dp(4), dp(8), dp(4));
-                          reps.setMaxWidth(dp(130));
-                          row.addView(reps);
+                          String detail = part[1].contains("/") ? "Reps: " + part[1].replace("/", " / ") : part[1];
+                          TextView reps = text(detail, 13, GREY, false);
+                          reps.setGravity(Gravity.START);
+                          words.addView(reps);
+                      }
+                      row.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
+
+                      if (i != 0) {
+                          LinearLayout muscle = column();
+                          muscle.addView(text(MUSCLES[i], 11, WHITE, true));
+                          android.view.View body = new android.view.View(this);
+                          body.setBackground(new Body(i));
+                          LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(dp(44), dp(58));
+                          size.gravity = Gravity.CENTER;
+                          muscle.addView(body, size);
+                          row.addView(muscle, new LinearLayout.LayoutParams(dp(64), -2));
                       }
                       card.addView(row);
                   }
+              }
+
+              private void startWorkout(String plan) {
+                  String[] lines = plan.split("\n");
+                  android.app.Dialog screen = new android.app.Dialog(this, android.R.style.Theme_Material_NoActionBar);
+                  LinearLayout list = column();
+                  list.setPadding(dp(20), dp(32), dp(20), dp(24));
+                  add(list, text(lines[0], 26, WHITE, true), 0);
+                  Chronometer clock = new Chronometer(this);
+                  clock.setTextSize(44);
+                  clock.setTextColor(BLUE);
+                  clock.setGravity(Gravity.CENTER);
+                  add(list, clock, 12);
+                  add(list, text("Tick each exercise when you finish it", 13, GREY, false), 4);
+                  for (int k = 1; k < lines.length; k++) {
+                      if (lines[k].trim().isEmpty()) continue;
+                      CheckBox done = new CheckBox(this);
+                      done.setText(lines[k]);
+                      done.setTextSize(16);
+                      done.setTextColor(WHITE);
+                      done.setPadding(dp(8), dp(10), 0, dp(10));
+                      add(list, done, 6);
+                  }
+                  TextView finish = pill("Finish Workout", true);
+                  finish.setOnClickListener(v -> {
+                      clock.stop();
+                      toast("Workout finished. Time: " + clock.getText());
+                      screen.dismiss();
+                  });
+                  add(list, finish, 20);
+                  ScrollView scroll = new ScrollView(this);
+                  scroll.setBackground(new GoldBackground());
+                  scroll.addView(list);
+                  screen.setContentView(scroll);
+                  screen.show();
+                  clock.start();
+              }
+
+              // Simple original drawing of the equipment used
+              private static class Equipment extends Picture {
+                  private final String n;
+
+                  Equipment(String name) { n = name; }
+
+                  @Override
+                  public void draw(android.graphics.Canvas c) {
+                      c.save();
+                      unit(c);
+                      p.setColor(0xFFFFFFFF);
+                      c.drawRoundRect(0, 0, 100, 100, 18, 18, p);
+                      p.setColor(0xFF333344);
+                      if (n.contains("Push-up") || n.contains("Dips")) {
+                          c.drawCircle(76, 36, 9, p);
+                          line(c, 70, 46, 18, 68);
+                          line(c, 66, 50, 66, 76);
+                          line(c, 10, 78, 90, 78);
+                      } else if (n.contains("Cable") || n.contains("Pull") || n.contains("Rope") || n.contains("Push Down")) {
+                          line(c, 22, 14, 22, 86);
+                          line(c, 22, 16, 66, 16);
+                          line(c, 66, 16, 66, 56);
+                          line(c, 52, 58, 80, 58);
+                          c.drawRect(12, 60, 32, 86, p);
+                      } else if (n.contains("DB") || n.contains("Arnold") || n.contains("Kickback")
+                              || n.contains("Front Raise") || n.contains("Lateral") || n.contains("Hammer Curl")) {
+                          line(c, 30, 50, 70, 50);
+                          c.drawRoundRect(18, 30, 34, 70, 5, 5, p);
+                          c.drawRoundRect(66, 30, 82, 70, 5, 5, p);
+                      } else if (n.contains("Bar") || n.contains("Bench") || n.contains("Squat")
+                              || n.contains("Upright") || n.contains("Incline")) {
+                          line(c, 8, 50, 92, 50);
+                          c.drawRect(18, 26, 27, 74, p);
+                          c.drawRect(29, 34, 36, 66, p);
+                          c.drawRect(64, 34, 71, 66, p);
+                          c.drawRect(73, 26, 82, 74, p);
+                      } else {
+                          line(c, 26, 14, 26, 86);
+                          line(c, 74, 14, 74, 86);
+                          line(c, 26, 16, 74, 16);
+                          line(c, 40, 62, 66, 62);
+                          line(c, 62, 34, 66, 62);
+                          c.drawRect(32, 72, 68, 82, p);
+                      }
+                      c.restore();
+                  }
+              }
+
+              // Small body figure with the trained area in red
+              private static class Body extends Picture {
+                  private final int day;
+
+                  Body(int d) { day = d; }
+
+                  @Override
+                  public void draw(android.graphics.Canvas c) {
+                      c.save();
+                      unit(c);
+                      int grey = 0xFF8E90A6, red = 0xFFFF5A36;
+                      p.setColor(grey);
+                      c.drawCircle(50, 14, 12, p);
+                      p.setColor(day == 2 ? red : grey);
+                      c.drawRoundRect(32, 28, 68, 76, 8, 8, p);
+                      p.setColor(day == 5 || day == 6 ? red : grey);
+                      c.drawRoundRect(17, 31, 30, 58, 6, 6, p);
+                      c.drawRoundRect(70, 31, 83, 58, 6, 6, p);
+                      p.setColor(grey);
+                      c.drawRoundRect(14, 59, 26, 84, 6, 6, p);
+                      c.drawRoundRect(74, 59, 86, 84, 6, 6, p);
+                      p.setColor(day == 3 ? red : grey);
+                      c.drawRoundRect(33, 78, 48, 128, 7, 7, p);
+                      c.drawRoundRect(52, 78, 67, 128, 7, 7, p);
+                      p.setColor(red);
+                      if (day == 1) {
+                          c.drawRoundRect(34, 32, 49, 47, 5, 5, p);
+                          c.drawRoundRect(51, 32, 66, 47, 5, 5, p);
+                      }
+                      if (day == 4) {
+                          c.drawCircle(28, 34, 9, p);
+                          c.drawCircle(72, 34, 9, p);
+                      }
+                      c.restore();
+                  }
+              }
+
+              // Shared base: drawings use a 100 unit wide canvas
+              private abstract static class Picture extends android.graphics.drawable.Drawable {
+                  final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+
+                  void unit(android.graphics.Canvas c) {
+                      float s = getBounds().width() / 100f;
+                      c.scale(s, s);
+                  }
+
+                  void line(android.graphics.Canvas c, float x1, float y1, float x2, float y2) {
+                      p.setStrokeWidth(7);
+                      p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+                      c.drawLine(x1, y1, x2, y2, p);
+                  }
+
+                  @Override
+                  public void setAlpha(int alpha) { p.setAlpha(alpha); }
+
+                  @Override
+                  public void setColorFilter(android.graphics.ColorFilter filter) { p.setColorFilter(filter); }
+
+                  @Override
+                  public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
               }
 
               private void showWeek(String[] plans, int today) {
@@ -595,6 +778,21 @@ jobs:
                   age.setText(account().getString("age", ""));
                   goal.setText(account().getString("goal", ""));
 
+                  // Shown to the owner and developer; GitHub login is what actually protects sending
+                  String mobile = account().getString("phone", "");
+                  if (mobile.equals("9005189167") || mobile.equals("6307284711")) {
+                      TextView send = pill("\uD83D\uDCE2  Send Message to Members", true);
+                      send.setOnClickListener(v -> {
+                          try {
+                              startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(
+                                      "https://github.com/sunnykumar5454545-ops/viratgold-notice/edit/main/notice.txt")));
+                          } catch (Exception e) {
+                              toast("No browser found");
+                          }
+                      });
+                      add(list, send, 18);
+                  }
+
                   TextView save = pill("Save Profile", true);
                   save.setOnClickListener(v -> {
                       account().edit().putString("age", age.getText().toString())
@@ -653,6 +851,29 @@ jobs:
               protected void onResume() {
                   super.onResume();
                   loadNotice();
+              }
+
+              private android.app.Dialog openedPage;
+
+              private void openPage(String title, LinearLayout page) {
+                  if (openedPage != null && openedPage.isShowing()) return;
+                  android.app.Dialog screen = new android.app.Dialog(this, android.R.style.Theme_Material_NoActionBar);
+                  openedPage = screen;
+                  LinearLayout list = column();
+                  list.setPadding(dp(18), dp(28), dp(18), dp(24));
+                  add(list, text(title.toUpperCase(), 28, GOLD, true), 0);
+                  add(list, page, 20);
+                  TextView back = pill("\u2190  Back", false);
+                  back.setOnClickListener(v -> screen.dismiss());
+                  add(list, back, 24);
+
+                  ScrollView scroll = new ScrollView(this);
+                  scroll.setBackground(new GoldBackground());
+                  scroll.addView(list);
+                  screen.setContentView(scroll);
+                  // the section is reused the next time its tile is tapped
+                  screen.setOnDismissListener(d -> list.removeView(page));
+                  screen.show();
               }
 
               private void paint(LinearLayout card, boolean selected) {
