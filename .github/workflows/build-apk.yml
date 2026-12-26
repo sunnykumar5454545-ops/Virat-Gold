@@ -241,11 +241,27 @@ jobs:
                   });
                   add(box, call, 12);
 
+                  add(box, text("SUPPORT / DEVELOPER", 14, GOLD, true), 28);
+                  TextView support = text("\uD83D\uDEE0\uFE0F  6307284711 (tap to call)", 16, WHITE, false);
+                  support.setBackground(shape(0xFF1C1C1C, 18, 0xFF4A3B10));
+                  support.setPadding(dp(16), dp(14), dp(16), dp(14));
+                  support.setOnClickListener(v -> {
+                      try {
+                          startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:+916307284711")));
+                      } catch (Exception e) {
+                          toast("No dialer found");
+                      }
+                  });
+                  add(box, support, 8);
+
                   ScrollView scroll = new ScrollView(this);
                   scroll.setFillViewport(true);
                   scroll.setBackground(new GoldBackground());
                   scroll.addView(box);
-                  setContentView(scroll);
+                  FrameLayout root = new FrameLayout(this);
+                  root.addView(scroll);
+                  setContentView(root);
+                  if (state == null) showSplash(root, box);
               }
 
               private LinearLayout plan(String name, String price, String note, boolean best) {
@@ -265,6 +281,48 @@ jobs:
                   e.setHintTextColor(GREY);
                   e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
                   return e;
+              }
+
+              private void showSplash(FrameLayout root, LinearLayout box) {
+                  for (int i = 0; i < box.getChildCount(); i++) box.getChildAt(i).setAlpha(0f);
+
+                  LinearLayout splash = column();
+                  splash.setGravity(Gravity.CENTER);
+                  splash.setBackground(new GoldBackground());
+                  splash.setClickable(true);
+
+                  ImageView logo = new ImageView(this);
+                  logo.setImageResource(R.drawable.icon);
+                  logo.setBackground(shape(DARK, 36, GOLD));
+                  logo.setClipToOutline(true);
+                  splash.addView(logo, new LinearLayout.LayoutParams(dp(150), dp(150)));
+                  TextView name = text("VIRAT GOLD", 40, GOLD, true);
+                  TextView line = text("STRONGER EVERY DAY", 15, WHITE, true);
+                  add(splash, name, 24);
+                  add(splash, line, 8);
+                  root.addView(splash);
+
+                  // logo spins in, then the name rises
+                  logo.setScaleX(0f);
+                  logo.setScaleY(0f);
+                  logo.setRotation(-180f);
+                  logo.animate().scaleX(1f).scaleY(1f).rotation(0f).setDuration(900)
+                          .setInterpolator(new android.view.animation.OvershootInterpolator());
+                  TextView[] words = {name, line};
+                  for (int i = 0; i < words.length; i++) {
+                      words[i].setAlpha(0f);
+                      words[i].setTranslationY(dp(40));
+                      words[i].animate().alpha(1f).translationY(0f).setStartDelay(600 + i * 250L).setDuration(500);
+                  }
+
+                  splash.postDelayed(() -> splash.animate().alpha(0f).setDuration(400).withEndAction(() -> {
+                      root.removeView(splash);
+                      for (int i = 0; i < box.getChildCount(); i++) {
+                          android.view.View child = box.getChildAt(i);
+                          child.setTranslationY(dp(60));
+                          child.animate().alpha(1f).translationY(0f).setStartDelay(i * 60L).setDuration(400);
+                      }
+                  }), 2000);
               }
 
               private void paint(LinearLayout card, boolean selected) {
