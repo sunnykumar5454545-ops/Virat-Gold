@@ -56,31 +56,50 @@ jobs:
 
           import android.app.Activity;
           import android.content.Intent;
-          import android.graphics.Color;
+          import android.graphics.Typeface;
+          import android.graphics.drawable.GradientDrawable;
           import android.net.Uri;
           import android.os.Bundle;
           import android.view.Gravity;
           import android.widget.*;
 
           public class MainActivity extends Activity {
-              private LinearLayout box;
+              private static final int GOLD = 0xFFF5C542, WHITE = 0xFFFFFFFF, GREY = 0xFFBBBBBB, DARK = 0xFF111111;
 
               @Override
               protected void onCreate(Bundle state) {
                   super.onCreate(state);
-                  box = new LinearLayout(this);
-                  box.setOrientation(LinearLayout.VERTICAL);
-                  int p = (int) (20 * getResources().getDisplayMetrics().density);
-                  box.setPadding(p, p * 2, p, p);
+                  LinearLayout box = column();
+                  box.setPadding(dp(18), dp(36), dp(18), dp(24));
 
-                  text("VIRAT GOLD GYM", 30, "#F5C542", Gravity.CENTER);
-                  text("\nFees", 22, "#F5C542", Gravity.START);
-                  text("1 Month:  \u20B91200\n3 Months:  \u20B92100", 18, "#FFFFFF", Gravity.START);
-                  text("\nTiming", 22, "#F5C542", Gravity.START);
-                  text("Subah:  5:00 AM - 10:00 AM\nShaam:  4:00 PM - 6:00 PM\n", 18, "#FFFFFF", Gravity.START);
+                  ImageView logo = new ImageView(this);
+                  logo.setImageResource(R.drawable.icon);
+                  box.addView(logo, new LinearLayout.LayoutParams(dp(96), dp(96)));
+                  logo.setClipToOutline(true);
+                  logo.setBackground(shape(DARK, 24, GOLD));
+                  ((LinearLayout.LayoutParams) logo.getLayoutParams()).gravity = Gravity.CENTER;
 
-                  Button join = new Button(this);
-                  join.setText("WhatsApp par Join Karein");
+                  add(box, text("VIRAT GOLD", 36, GOLD, true), 12);
+                  add(box, text("G  Y  M", 18, WHITE, true), 0);
+                  add(box, text("\uD83D\uDCAA Mehnat karo, fit bano", 15, GREY, false), 6);
+
+                  add(box, text("MEMBERSHIP", 18, GOLD, true), 24);
+                  LinearLayout fees = new LinearLayout(this);
+                  fees.addView(plan("1 MONTH", "\u20B91200", "Starter", false), half(0));
+                  fees.addView(plan("3 MONTHS", "\u20B92100", "\u2B50 Bachat \u20B91500", true), half(10));
+                  add(box, fees, 10);
+
+                  add(box, text("TIMING", 18, GOLD, true), 24);
+                  LinearLayout timing = column();
+                  timing.setBackground(shape(0xFF1C1C1C, 18, 0xFF4A3B10));
+                  timing.setPadding(dp(16), dp(16), dp(16), dp(16));
+                  add(timing, text("\u2600\uFE0F  Subah: 5:00 - 10:00 AM", 18, WHITE, true), 0);
+                  add(timing, text("\uD83C\uDF19  Shaam: 4:00 - 6:00 PM", 18, WHITE, true), 12);
+                  add(box, timing, 10);
+
+                  TextView join = text("WhatsApp par Join Karein  \u27A4", 18, DARK, true);
+                  join.setBackground(shape(0xFF25D366, 40, 0xFF25D366));
+                  join.setPadding(dp(16), dp(18), dp(16), dp(18));
                   join.setOnClickListener(v -> {
                       String url = "https://wa.me/919005189167?text="
                               + Uri.encode("Hello, mujhe Virat Gold Gym join karna hai.");
@@ -90,21 +109,64 @@ jobs:
                           Toast.makeText(this, "WhatsApp ya browser nahi mila", Toast.LENGTH_LONG).show();
                       }
                   });
-                  box.addView(join);
+                  add(box, join, 28);
 
                   ScrollView scroll = new ScrollView(this);
-                  scroll.setBackgroundColor(Color.parseColor("#111111"));
+                  scroll.setFillViewport(true);
+                  scroll.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                          new int[]{0xFF000000, 0xFF3A2A00, 0xFF000000}));
                   scroll.addView(box);
                   setContentView(scroll);
               }
 
-              private void text(String value, int size, String color, int gravity) {
+              private LinearLayout plan(String name, String price, String note, boolean best) {
+                  LinearLayout card = column();
+                  card.setBackground(shape(best ? GOLD : 0xFF1C1C1C, 18, GOLD));
+                  card.setPadding(dp(8), dp(18), dp(8), dp(18));
+                  add(card, text(name, 14, best ? DARK : GREY, true), 0);
+                  add(card, text(price, 30, best ? DARK : WHITE, true), 4);
+                  add(card, text(note, 13, best ? DARK : GOLD, false), 4);
+                  return card;
+              }
+
+              private LinearLayout column() {
+                  LinearLayout l = new LinearLayout(this);
+                  l.setOrientation(LinearLayout.VERTICAL);
+                  return l;
+              }
+
+              private TextView text(String value, int size, int color, boolean bold) {
                   TextView t = new TextView(this);
                   t.setText(value);
                   t.setTextSize(size);
-                  t.setTextColor(Color.parseColor(color));
-                  t.setGravity(gravity);
-                  box.addView(t);
+                  t.setTextColor(color);
+                  t.setGravity(Gravity.CENTER);
+                  if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+                  return t;
+              }
+
+              private void add(LinearLayout parent, android.view.View child, int top) {
+                  LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+                  p.topMargin = dp(top);
+                  parent.addView(child, p);
+              }
+
+              private LinearLayout.LayoutParams half(int left) {
+                  LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
+                  p.leftMargin = dp(left);
+                  return p;
+              }
+
+              private GradientDrawable shape(int fill, int radius, int border) {
+                  GradientDrawable g = new GradientDrawable();
+                  g.setColor(fill);
+                  g.setCornerRadius(dp(radius));
+                  g.setStroke(dp(1), border);
+                  return g;
+              }
+
+              private int dp(int v) {
+                  return (int) (v * getResources().getDisplayMetrics().density);
               }
           }
           X
