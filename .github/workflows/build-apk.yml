@@ -64,6 +64,9 @@ jobs:
           import android.widget.*;
 
           public class MainActivity extends Activity {
+              // Gym ki UPI ID yahan likhein, jaise "name@bank"
+              private static final String UPI_ID = "";
+              private int months = 0, amount = 0;
               private static final int GOLD = 0xFFF5C542, WHITE = 0xFFFFFFFF, GREY = 0xFFBBBBBB, DARK = 0xFF111111;
 
               @Override
@@ -85,9 +88,43 @@ jobs:
 
                   add(box, text("MEMBERSHIP", 18, GOLD, true), 24);
                   LinearLayout fees = new LinearLayout(this);
-                  fees.addView(plan("1 MONTH", "\u20B91200", "Starter", false), half(0));
-                  fees.addView(plan("3 MONTHS", "\u20B92100", "\u2B50 Bachat \u20B91500", true), half(10));
+                  LinearLayout one = plan("1 MONTH", "\u20B91200", "Tap karke chunein", false);
+                  LinearLayout three = plan("3 MONTHS", "\u20B92100", "\u2B50 Bachat \u20B91500", false);
+                  fees.addView(one, half(0));
+                  fees.addView(three, half(10));
                   add(box, fees, 10);
+                  TextView chosen = text("Apna membership chunein", 15, GREY, false);
+                  add(box, chosen, 8);
+                  one.setOnClickListener(v -> {
+                      months = 1; amount = 1200;
+                      paint(one, true); paint(three, false);
+                      chosen.setText("\u2705 1 Month - \u20B91200 chuna gaya");
+                  });
+                  three.setOnClickListener(v -> {
+                      months = 3; amount = 2100;
+                      paint(one, false); paint(three, true);
+                      chosen.setText("\u2705 3 Months - \u20B92100 chuna gaya");
+                  });
+
+                  TextView pay = text("\uD83D\uDCB3  UPI se Pay Karein", 18, DARK, true);
+                  pay.setBackground(shape(GOLD, 40, GOLD));
+                  pay.setPadding(dp(16), dp(18), dp(16), dp(18));
+                  pay.setOnClickListener(v -> {
+                      if (amount == 0) { toast("Pehle membership chunein"); return; }
+                      if (UPI_ID.isEmpty()) { toast("Online payment abhi chalu nahi hai. Gym par pay karein."); return; }
+                      Uri uri = new Uri.Builder().scheme("upi").authority("pay")
+                              .appendQueryParameter("pa", UPI_ID)
+                              .appendQueryParameter("pn", "Virat Gold Gym")
+                              .appendQueryParameter("am", amount + ".00")
+                              .appendQueryParameter("cu", "INR")
+                              .appendQueryParameter("tn", months + " month membership").build();
+                      try {
+                          startActivity(Intent.createChooser(new Intent(Intent.ACTION_VIEW, uri), "Pay karein"));
+                      } catch (Exception e) {
+                          toast("UPI app nahi mila");
+                      }
+                  });
+                  add(box, pay, 8);
 
                   add(box, text("TIMING", 18, GOLD, true), 24);
                   LinearLayout timing = column();
@@ -107,6 +144,9 @@ jobs:
                           "SHOULDER DAY\n\nFront Raise: 25/15/15\nUpright Row: 25/15/15\nArnold Press: 25/15/15\nShoulder Press: 20/15/15/15\nSide Lateral Raise: 40/15/15/15\nShrug / Face Pull: 20/20/20",
                           "BICEP DAY\n\nEZ Bar Curl: 20/15/15\nPreacher Curl: 20/15/15\nDB Bicep Curl: 20/15/15\nHammer Curl: trainer se poochein\nWide Grip BB Curl: trainer se poochein",
                           "TRICEP DAY\n\nOverhead Tricep: 20/15/15\nPush Down: 20/15/15/15\nTricep Kickback (DB/Cable): 15/15/15\nRope Press Down: 20/15/15\nTricep Dips: 20/20/20"};
+                  android.content.SharedPreferences saved = getSharedPreferences("plans", MODE_PRIVATE);
+                  String[] original = plans.clone();
+                  for (int i = 0; i < 7; i++) plans[i] = saved.getString("d" + i, original[i]);
                   int day = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) - 1;
                   TextView workout = text(plans[day], 18, WHITE, true);
                   workout.setBackground(shape(0xFF1C1C1C, 18, GOLD));
@@ -126,6 +166,30 @@ jobs:
                               .setMessage(all).setPositiveButton("Band karein", null).show();
                   });
                   add(box, week, 8);
+
+                  Button edit = new Button(this);
+                  edit.setText("\u270F\uFE0F Workout plan badlein");
+                  edit.setOnClickListener(v -> {
+                      String[] names = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
+                      new android.app.AlertDialog.Builder(this).setTitle("Kaunsa din?")
+                              .setItems(names, (d, i) -> {
+                                  EditText field = new EditText(this);
+                                  field.setText(plans[i]);
+                                  new android.app.AlertDialog.Builder(this).setTitle(names[i]).setView(field)
+                                          .setPositiveButton("Save", (x, y) -> {
+                                              plans[i] = field.getText().toString();
+                                              saved.edit().putString("d" + i, plans[i]).apply();
+                                              workout.setText(plans[day]);
+                                          })
+                                          .setNeutralButton("Purana wapas", (x, y) -> {
+                                              plans[i] = original[i];
+                                              saved.edit().remove("d" + i).apply();
+                                              workout.setText(plans[day]);
+                                          })
+                                          .setNegativeButton("Cancel", null).show();
+                              }).show();
+                  });
+                  add(box, edit, 8);
 
                   add(box, text("BMI CALCULATOR", 18, GOLD, true), 24);
                   EditText weight = input("Weight (kg)");
@@ -155,7 +219,8 @@ jobs:
                   join.setPadding(dp(16), dp(18), dp(16), dp(18));
                   join.setOnClickListener(v -> {
                       String url = "https://wa.me/919005189167?text="
-                              + Uri.encode("Hello, mujhe Virat Gold Gym join karna hai.");
+                              + Uri.encode("Hello, mujhe Virat Gold Gym join karna hai."
+                              + (amount == 0 ? "" : " Plan: " + months + " month, Rs " + amount));
                       try {
                           startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                       } catch (Exception e) {
@@ -178,8 +243,7 @@ jobs:
 
                   ScrollView scroll = new ScrollView(this);
                   scroll.setFillViewport(true);
-                  scroll.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                          new int[]{0xFF000000, 0xFF3A2A00, 0xFF000000}));
+                  scroll.setBackground(new GoldBackground());
                   scroll.addView(box);
                   setContentView(scroll);
               }
@@ -201,6 +265,60 @@ jobs:
                   e.setHintTextColor(GREY);
                   e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
                   return e;
+              }
+
+              private void paint(LinearLayout card, boolean selected) {
+                  card.setBackground(shape(selected ? GOLD : 0xFF1C1C1C, 18, GOLD));
+                  for (int i = 0; i < card.getChildCount(); i++) {
+                      ((TextView) card.getChildAt(i)).setTextColor(selected ? DARK : i == 1 ? WHITE : GOLD);
+                  }
+              }
+
+              private void toast(String message) {
+                  Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+              }
+
+              // Black background par gold glow, tirchi lines aur halke dumbbell
+              private static class GoldBackground extends android.graphics.drawable.Drawable {
+                  private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+
+                  @Override
+                  public void draw(android.graphics.Canvas c) {
+                      float w = getBounds().width(), h = getBounds().height(), u = w / 100f;
+                      c.drawColor(0xFF080808);
+                      glow(c, w, 0, w * 0.9f);
+                      glow(c, 0, h * 0.75f, w * 0.8f);
+                      p.setShader(null);
+                      p.setColor(0x14F5C542);
+                      p.setStrokeWidth(u * 0.6f);
+                      for (float x = -h; x < w; x += u * 14) c.drawLine(x, h, x + h, 0, p);
+                      p.setColor(0x22F5C542);
+                      for (int i = 0; i < 6; i++) {
+                          c.save();
+                          c.translate(i % 2 == 0 ? u * 12 : u * 86, h * (i + 0.5f) / 6);
+                          c.rotate(-30);
+                          c.drawRect(-u * 9, -u, u * 9, u, p);
+                          c.drawRect(-u * 11, -u * 5, -u * 7, u * 5, p);
+                          c.drawRect(u * 7, -u * 5, u * 11, u * 5, p);
+                          c.restore();
+                      }
+                  }
+
+                  private void glow(android.graphics.Canvas c, float x, float y, float r) {
+                      p.setColor(0xFFFFFFFF);
+                      p.setShader(new android.graphics.RadialGradient(x, y, r, 0x66F5A800, 0x00000000,
+                              android.graphics.Shader.TileMode.CLAMP));
+                      c.drawCircle(x, y, r, p);
+                  }
+
+                  @Override
+                  public void setAlpha(int alpha) { p.setAlpha(alpha); }
+
+                  @Override
+                  public void setColorFilter(android.graphics.ColorFilter filter) { p.setColorFilter(filter); }
+
+                  @Override
+                  public int getOpacity() { return android.graphics.PixelFormat.OPAQUE; }
               }
 
               private LinearLayout column() {
