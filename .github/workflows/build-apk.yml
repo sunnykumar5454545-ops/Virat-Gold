@@ -64,8 +64,8 @@ jobs:
           import android.widget.*;
 
           public class MainActivity extends Activity {
-              // Gym ki UPI ID yahan likhein, jaise "name@bank"
-              private static final String UPI_ID = "";
+              // Enter the gym UPI ID here, like "name@bank"
+              private static final String UPI_ID = "princep2527-3@okhdfcbank";
               private int months = 0, amount = 0;
               private static final int GOLD = 0xFFF5C542, WHITE = 0xFFFFFFFF, GREY = 0xFFBBBBBB, DARK = 0xFF111111;
 
@@ -84,34 +84,34 @@ jobs:
 
                   add(box, text("VIRAT GOLD", 36, GOLD, true), 12);
                   add(box, text("G  Y  M", 18, WHITE, true), 0);
-                  add(box, text("\uD83D\uDCAA Mehnat karo, fit bano", 15, GREY, false), 6);
+                  add(box, text("\uD83D\uDCAA Train hard, stay fit", 15, GREY, false), 6);
 
                   add(box, text("MEMBERSHIP", 18, GOLD, true), 24);
                   LinearLayout fees = new LinearLayout(this);
-                  LinearLayout one = plan("1 MONTH", "\u20B91200", "Tap karke chunein", false);
-                  LinearLayout three = plan("3 MONTHS", "\u20B92100", "\u2B50 Bachat \u20B91500", false);
+                  LinearLayout one = plan("1 MONTH", "\u20B91200", "Tap to select", false);
+                  LinearLayout three = plan("3 MONTHS", "\u20B92100", "\u2B50 Save \u20B91500", false);
                   fees.addView(one, half(0));
                   fees.addView(three, half(10));
                   add(box, fees, 10);
-                  TextView chosen = text("Apna membership chunein", 15, GREY, false);
+                  TextView chosen = text("Choose your membership", 15, GREY, false);
                   add(box, chosen, 8);
                   one.setOnClickListener(v -> {
                       months = 1; amount = 1200;
                       paint(one, true); paint(three, false);
-                      chosen.setText("\u2705 1 Month - \u20B91200 chuna gaya");
+                      chosen.setText("\u2705 1 Month - \u20B91200 selected");
                   });
                   three.setOnClickListener(v -> {
                       months = 3; amount = 2100;
                       paint(one, false); paint(three, true);
-                      chosen.setText("\u2705 3 Months - \u20B92100 chuna gaya");
+                      chosen.setText("\u2705 3 Months - \u20B92100 selected");
                   });
 
-                  TextView pay = text("\uD83D\uDCB3  UPI se Pay Karein", 18, DARK, true);
+                  TextView pay = text("\uD83D\uDCB3  Pay with UPI", 18, DARK, true);
                   pay.setBackground(shape(GOLD, 40, GOLD));
                   pay.setPadding(dp(16), dp(18), dp(16), dp(18));
                   pay.setOnClickListener(v -> {
-                      if (amount == 0) { toast("Pehle membership chunein"); return; }
-                      if (UPI_ID.isEmpty()) { toast("Online payment abhi chalu nahi hai. Gym par pay karein."); return; }
+                      if (amount == 0) { toast("Please choose a membership first"); return; }
+                      if (UPI_ID.isEmpty()) { toast("Online payment is not active yet. Please pay at the gym."); return; }
                       Uri uri = new Uri.Builder().scheme("upi").authority("pay")
                               .appendQueryParameter("pa", UPI_ID)
                               .appendQueryParameter("pn", "Virat Gold Gym")
@@ -119,9 +119,9 @@ jobs:
                               .appendQueryParameter("cu", "INR")
                               .appendQueryParameter("tn", months + " month membership").build();
                       try {
-                          startActivity(Intent.createChooser(new Intent(Intent.ACTION_VIEW, uri), "Pay karein"));
+                          startActivity(Intent.createChooser(new Intent(Intent.ACTION_VIEW, uri), "Pay with"));
                       } catch (Exception e) {
-                          toast("UPI app nahi mila");
+                          toast("No UPI app found");
                       }
                   });
                   add(box, pay, 8);
@@ -130,19 +130,19 @@ jobs:
                   LinearLayout timing = column();
                   timing.setBackground(shape(0xFF1C1C1C, 18, 0xFF4A3B10));
                   timing.setPadding(dp(16), dp(16), dp(16), dp(16));
-                  add(timing, text("\u2600\uFE0F  Subah: 5:00 - 10:00 AM", 18, WHITE, true), 0);
-                  add(timing, text("\uD83C\uDF19  Shaam: 4:00 - 6:00 PM", 18, WHITE, true), 12);
+                  add(timing, text("\u2600\uFE0F  Morning: 5:00 - 10:00 AM", 18, WHITE, true), 0);
+                  add(timing, text("\uD83C\uDF19  Evening: 4:00 - 6:00 PM", 18, WHITE, true), 12);
                   add(box, timing, 10);
 
-                  add(box, text("AAJ KA WORKOUT", 18, GOLD, true), 24);
-                  // Sunday se Saturday
+                  add(box, text("TODAY'S WORKOUT", 18, GOLD, true), 24);
+                  // Sunday to Saturday
                   String[] plans = {
-                          "REST DAY\n\nAaram karein, halki stretching",
+                          "REST DAY\n\nRelax and do light stretching",
                           "CHEST DAY\n\nFly Machine: 20/20/15\nDecline DB Press: 20/15/15\nBench Press: 20/15/15\nIncline Press: 20/15/15\nHammer Chest Press: 20/15/15\nCable Crossover: 20/15/15\nPush-up: 3 x Max",
                           "BACK DAY\n\nOne Arm DB Row: 20/15/15/10\nPull Down: 20/20/15/10\nSeated Cable Row: 20/20/20\nHammer Lat Pull: 20/20/20\nT-Bar Row: 15/15/15",
                           "LEG DAY\n\nLeg Extension: 25/20/15/15\nLunges: 20/15/15/15\nSquats: 20/20/20\nLeg Press: 20/20/20\nCalf Raises: 25/25/25",
                           "SHOULDER DAY\n\nFront Raise: 25/15/15\nUpright Row: 25/15/15\nArnold Press: 25/15/15\nShoulder Press: 20/15/15/15\nSide Lateral Raise: 40/15/15/15\nShrug / Face Pull: 20/20/20",
-                          "BICEP DAY\n\nEZ Bar Curl: 20/15/15\nPreacher Curl: 20/15/15\nDB Bicep Curl: 20/15/15\nHammer Curl: trainer se poochein\nWide Grip BB Curl: trainer se poochein",
+                          "BICEP DAY\n\nEZ Bar Curl: 20/15/15\nPreacher Curl: 20/15/15\nDB Bicep Curl: 20/15/15\nHammer Curl: ask your trainer\nWide Grip BB Curl: ask your trainer",
                           "TRICEP DAY\n\nOverhead Tricep: 20/15/15\nPush Down: 20/15/15/15\nTricep Kickback (DB/Cable): 15/15/15\nRope Press Down: 20/15/15\nTricep Dips: 20/20/20"};
                   android.content.SharedPreferences saved = getSharedPreferences("plans", MODE_PRIVATE);
                   String[] original = plans.clone();
@@ -154,24 +154,24 @@ jobs:
                   add(box, workout, 10);
 
                   Button week = new Button(this);
-                  week.setText("Poore hafte ka plan dekhein");
+                  week.setText("View full week plan");
                   week.setOnClickListener(v -> {
                       String[] names = {"SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"};
                       StringBuilder all = new StringBuilder();
                       for (int i = 1; i <= 7; i++) {
                           all.append(names[i % 7]).append(" - ").append(plans[i % 7]).append("\n\n");
                       }
-                      all.append("Pehle 5-10 min warm-up karein. Tez dard ho to ruk jayein.");
+                      all.append("Warm up for 5-10 minutes first. Stop if you feel sharp pain.");
                       new android.app.AlertDialog.Builder(this).setTitle("Weekly Plan")
-                              .setMessage(all).setPositiveButton("Band karein", null).show();
+                              .setMessage(all).setPositiveButton("Close", null).show();
                   });
                   add(box, week, 8);
 
                   Button edit = new Button(this);
-                  edit.setText("\u270F\uFE0F Workout plan badlein");
+                  edit.setText("\u270F\uFE0F Edit workout plan");
                   edit.setOnClickListener(v -> {
                       String[] names = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
-                      new android.app.AlertDialog.Builder(this).setTitle("Kaunsa din?")
+                      new android.app.AlertDialog.Builder(this).setTitle("Which day?")
                               .setItems(names, (d, i) -> {
                                   EditText field = new EditText(this);
                                   field.setText(plans[i]);
@@ -181,7 +181,7 @@ jobs:
                                               saved.edit().putString("d" + i, plans[i]).apply();
                                               workout.setText(plans[day]);
                                           })
-                                          .setNeutralButton("Purana wapas", (x, y) -> {
+                                          .setNeutralButton("Reset", (x, y) -> {
                                               plans[i] = original[i];
                                               saved.edit().remove("d" + i).apply();
                                               workout.setText(plans[day]);
@@ -198,7 +198,7 @@ jobs:
                   add(box, height, 6);
                   TextView result = text("", 18, WHITE, true);
                   Button calc = new Button(this);
-                  calc.setText("BMI nikalein");
+                  calc.setText("Calculate BMI");
                   calc.setOnClickListener(v -> {
                       try {
                           double w = Double.parseDouble(weight.getText().toString());
@@ -206,37 +206,37 @@ jobs:
                           if (w < 20 || w > 300 || h < 1 || h > 2.5) throw new NumberFormatException();
                           double bmi = w / (h * h);
                           String type = bmi < 18.5 ? "Underweight" : bmi < 25 ? "Normal" : bmi < 30 ? "Overweight" : "Obese";
-                          result.setText(String.format(java.util.Locale.US, "BMI: %.1f (%s)\nAdults ke liye andaza", bmi, type));
+                          result.setText(String.format(java.util.Locale.US, "BMI: %.1f (%s)\nEstimate for adults", bmi, type));
                       } catch (NumberFormatException e) {
-                          result.setText("Sahi weight aur height likhein");
+                          result.setText("Enter a valid weight and height");
                       }
                   });
                   add(box, calc, 8);
                   add(box, result, 8);
 
-                  TextView join = text("WhatsApp par Join Karein  \u27A4", 18, DARK, true);
+                  TextView join = text("Join on WhatsApp  \u27A4", 18, DARK, true);
                   join.setBackground(shape(0xFF25D366, 40, 0xFF25D366));
                   join.setPadding(dp(16), dp(18), dp(16), dp(18));
                   join.setOnClickListener(v -> {
                       String url = "https://wa.me/919005189167?text="
-                              + Uri.encode("Hello, mujhe Virat Gold Gym join karna hai."
+                              + Uri.encode("Hello, I want to join Virat Gold Gym."
                               + (amount == 0 ? "" : " Plan: " + months + " month, Rs " + amount));
                       try {
                           startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
                       } catch (Exception e) {
-                          Toast.makeText(this, "WhatsApp ya browser nahi mila", Toast.LENGTH_LONG).show();
+                          Toast.makeText(this, "WhatsApp or browser not found", Toast.LENGTH_LONG).show();
                       }
                   });
                   add(box, join, 28);
 
-                  TextView call = text("\uD83D\uDCDE  Call Karein", 18, GOLD, true);
+                  TextView call = text("\uD83D\uDCDE  Call Us", 18, GOLD, true);
                   call.setBackground(shape(DARK, 40, GOLD));
                   call.setPadding(dp(16), dp(18), dp(16), dp(18));
                   call.setOnClickListener(v -> {
                       try {
                           startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:+919005189167")));
                       } catch (Exception e) {
-                          Toast.makeText(this, "Dialer nahi mila", Toast.LENGTH_LONG).show();
+                          Toast.makeText(this, "No dialer found", Toast.LENGTH_LONG).show();
                       }
                   });
                   add(box, call, 12);
@@ -278,7 +278,7 @@ jobs:
                   Toast.makeText(this, message, Toast.LENGTH_LONG).show();
               }
 
-              // Black background par gold glow, tirchi lines aur halke dumbbell
+              // Gold glow, diagonal lines and faint dumbbells on black
               private static class GoldBackground extends android.graphics.drawable.Drawable {
                   private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
 
