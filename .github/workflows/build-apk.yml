@@ -86,6 +86,9 @@ jobs:
                   add(box, text("G  Y  M", 18, WHITE, true), 0);
                   add(box, text("\uD83D\uDCAA Train hard, stay fit", 15, GREY, false), 6);
 
+                  TextView profile = pill("\uD83D\uDC64  My Profile", false);
+                  add(box, profile, 16);
+
                   add(box, text("MEMBERSHIP", 18, GOLD, true), 24);
                   LinearLayout fees = new LinearLayout(this);
                   LinearLayout one = plan("1 MONTH", "\u20B91200", "Tap to select", false);
@@ -97,11 +100,13 @@ jobs:
                   add(box, chosen, 8);
                   one.setOnClickListener(v -> {
                       months = 1; amount = 1200;
+                      account().edit().putString("plan", "1 Month - \u20B91200").apply();
                       paint(one, true); paint(three, false);
                       chosen.setText("\u2705 1 Month - \u20B91200 selected");
                   });
                   three.setOnClickListener(v -> {
                       months = 3; amount = 2100;
+                      account().edit().putString("plan", "3 Months - \u20B92100").apply();
                       paint(one, false); paint(three, true);
                       chosen.setText("\u2705 3 Months - \u20B92100 selected");
                   });
@@ -148,27 +153,15 @@ jobs:
                   String[] original = plans.clone();
                   for (int i = 0; i < 7; i++) plans[i] = saved.getString("d" + i, original[i]);
                   int day = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) - 1;
-                  TextView workout = text(plans[day], 18, WHITE, true);
-                  workout.setBackground(shape(0xFF1C1C1C, 18, GOLD));
-                  workout.setPadding(dp(16), dp(18), dp(16), dp(18));
+                  LinearLayout workout = column();
+                  fill(workout, plans, day, false);
                   add(box, workout, 10);
 
-                  Button week = new Button(this);
-                  week.setText("View full week plan");
-                  week.setOnClickListener(v -> {
-                      String[] names = {"SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"};
-                      StringBuilder all = new StringBuilder();
-                      for (int i = 1; i <= 7; i++) {
-                          all.append(names[i % 7]).append(" - ").append(plans[i % 7]).append("\n\n");
-                      }
-                      all.append("Warm up for 5-10 minutes first. Stop if you feel sharp pain.");
-                      new android.app.AlertDialog.Builder(this).setTitle("Weekly Plan")
-                              .setMessage(all).setPositiveButton("Close", null).show();
-                  });
+                  TextView week = pill("\uD83D\uDCC5  View full week plan", true);
+                  week.setOnClickListener(v -> showWeek(plans, day));
                   add(box, week, 8);
 
-                  Button edit = new Button(this);
-                  edit.setText("\u270F\uFE0F Edit workout plan");
+                  TextView edit = pill("\u270F\uFE0F  Edit workout plan", false);
                   edit.setOnClickListener(v -> {
                       String[] names = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
                       new android.app.AlertDialog.Builder(this).setTitle("Which day?")
@@ -179,12 +172,12 @@ jobs:
                                           .setPositiveButton("Save", (x, y) -> {
                                               plans[i] = field.getText().toString();
                                               saved.edit().putString("d" + i, plans[i]).apply();
-                                              workout.setText(plans[day]);
+                                              fill(workout, plans, day, false);
                                           })
                                           .setNeutralButton("Reset", (x, y) -> {
                                               plans[i] = original[i];
                                               saved.edit().remove("d" + i).apply();
-                                              workout.setText(plans[day]);
+                                              fill(workout, plans, day, false);
                                           })
                                           .setNegativeButton("Cancel", null).show();
                               }).show();
@@ -197,8 +190,7 @@ jobs:
                   add(box, weight, 6);
                   add(box, height, 6);
                   TextView result = text("", 18, WHITE, true);
-                  Button calc = new Button(this);
-                  calc.setText("Calculate BMI");
+                  TextView calc = pill("Calculate BMI", false);
                   calc.setOnClickListener(v -> {
                       try {
                           double w = Double.parseDouble(weight.getText().toString());
@@ -253,6 +245,7 @@ jobs:
                       }
                   });
                   add(box, support, 8);
+                  add(box, text("Developed by SANI", 14, GOLD, true), 10);
 
                   ScrollView scroll = new ScrollView(this);
                   scroll.setFillViewport(true);
@@ -261,7 +254,9 @@ jobs:
                   FrameLayout root = new FrameLayout(this);
                   root.addView(scroll);
                   setContentView(root);
+                  if (!account().getBoolean("in", false)) showAuth(root, !account().contains("hash"));
                   if (state == null) showSplash(root, box);
+                  profile.setOnClickListener(v -> showProfile(root));
               }
 
               private LinearLayout plan(String name, String price, String note, boolean best) {
@@ -300,6 +295,7 @@ jobs:
                   TextView line = text("STRONGER EVERY DAY", 15, WHITE, true);
                   add(splash, name, 24);
                   add(splash, line, 8);
+                  add(splash, text("Developed by SANI", 12, GREY, false), 40);
                   root.addView(splash);
 
                   // logo spins in, then the name rises
@@ -323,6 +319,225 @@ jobs:
                           child.animate().alpha(1f).translationY(0f).setStartDelay(i * 60L).setDuration(400);
                       }
                   }), 2000);
+              }
+
+              private static final String[] DAYS = {"SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"};
+              private static final int[] COLORS = {0xFF90A4AE, 0xFFFF5252, 0xFF40C4FF, 0xFF69F0AE, 0xFFFFAB40, 0xFFE040FB, 0xFFFFD740};
+
+              private TextView pill(String label, boolean filled) {
+                  TextView t = text(label, 16, filled ? DARK : GOLD, true);
+                  t.setBackground(shape(filled ? GOLD : DARK, 40, GOLD));
+                  t.setPadding(dp(16), dp(15), dp(16), dp(15));
+                  return t;
+              }
+
+              // One day: coloured header, then one row per exercise with its reps
+              private void fill(LinearLayout card, String[] plans, int i, boolean today) {
+                  card.removeAllViews();
+                  int color = COLORS[i];
+                  card.setBackground(shape(0xF2161616, 22, color));
+                  card.setPadding(dp(1), dp(1), dp(1), dp(12));
+                  String[] lines = plans[i].split("\n");
+
+                  LinearLayout head = column();
+                  GradientDrawable top = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                          new int[]{color, (color & 0x00FFFFFF) | 0x55000000});
+                  float r = dp(21);
+                  top.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+                  head.setBackground(top);
+                  head.setPadding(dp(16), dp(12), dp(16), dp(12));
+                  TextView dayName = text(DAYS[i] + (today ? "  \u2022  TODAY" : ""), 12, DARK, true);
+                  TextView title = text(lines.length > 0 ? lines[0] : "", 22, DARK, true);
+                  dayName.setGravity(Gravity.START);
+                  title.setGravity(Gravity.START);
+                  head.addView(dayName);
+                  head.addView(title);
+                  card.addView(head);
+
+                  int number = 0;
+                  for (int k = 1; k < lines.length; k++) {
+                      if (lines[k].trim().isEmpty()) continue;
+                      String[] part = lines[k].split(": ", 2);
+                      LinearLayout row = new LinearLayout(this);
+                      row.setGravity(Gravity.CENTER_VERTICAL);
+                      row.setPadding(dp(14), dp(10), dp(14), 0);
+
+                      TextView num = text(String.valueOf(++number), 12, color, true);
+                      num.setBackground(shape(DARK, 14, color));
+                      row.addView(num, new LinearLayout.LayoutParams(dp(28), dp(28)));
+
+                      TextView name = text(part[0], 15, WHITE, false);
+                      name.setGravity(Gravity.START);
+                      name.setPadding(dp(10), 0, dp(8), 0);
+                      row.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
+
+                      if (part.length > 1) {
+                          TextView reps = text(part[1], 12, color, true);
+                          reps.setBackground(shape(0xFF262626, 12, 0xFF262626));
+                          reps.setPadding(dp(8), dp(4), dp(8), dp(4));
+                          reps.setMaxWidth(dp(130));
+                          row.addView(reps);
+                      }
+                      card.addView(row);
+                  }
+              }
+
+              private void showWeek(String[] plans, int today) {
+                  android.app.Dialog screen = new android.app.Dialog(this, android.R.style.Theme_Material_NoActionBar);
+                  LinearLayout list = column();
+                  list.setPadding(dp(16), dp(28), dp(16), dp(24));
+                  add(list, text("WEEKLY PLAN", 30, GOLD, true), 0);
+                  add(list, text("Warm up 5-10 minutes. Stop if you feel sharp pain.", 13, GREY, false), 4);
+                  for (int k = 1; k <= 7; k++) {
+                      int i = k % 7;
+                      LinearLayout card = column();
+                      fill(card, plans, i, i == today);
+                      add(list, card, 16);
+                  }
+                  TextView close = pill("Close", true);
+                  close.setOnClickListener(v -> screen.dismiss());
+                  add(list, close, 20);
+
+                  ScrollView scroll = new ScrollView(this);
+                  scroll.setBackground(new GoldBackground());
+                  scroll.addView(list);
+                  screen.setContentView(scroll);
+                  screen.show();
+              }
+
+              private android.content.SharedPreferences account() {
+                  return getSharedPreferences("account", MODE_PRIVATE);
+              }
+
+              private EditText field(LinearLayout parent, String hint, int type) {
+                  EditText e = new EditText(this);
+                  e.setHint(hint);
+                  e.setInputType(type);
+                  e.setTextColor(WHITE);
+                  e.setHintTextColor(GREY);
+                  e.setBackground(shape(0xF2161616, 16, 0xFF6B5615));
+                  e.setPadding(dp(16), dp(14), dp(16), dp(14));
+                  add(parent, e, 12);
+                  return e;
+              }
+
+              // The password is stored only as a salted hash
+              private String hash(String salt, String password) {
+                  try {
+                      byte[] out = java.security.MessageDigest.getInstance("SHA-256")
+                              .digest((salt + password).getBytes("UTF-8"));
+                      return android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP);
+                  } catch (Exception e) {
+                      throw new RuntimeException(e);
+                  }
+              }
+
+              private void showAuth(FrameLayout root, boolean create) {
+                  ScrollView page = new ScrollView(this);
+                  page.setFillViewport(true);
+                  page.setBackground(new GoldBackground());
+                  page.setClickable(true);
+                  LinearLayout form = column();
+                  form.setGravity(Gravity.CENTER);
+                  form.setPadding(dp(24), dp(32), dp(24), dp(32));
+                  page.addView(form);
+
+                  add(form, text("VIRAT GOLD", 34, GOLD, true), 0);
+                  add(form, text(create ? "Create your account" : "Welcome back, log in", 16, WHITE, false), 6);
+                  int textType = android.text.InputType.TYPE_CLASS_TEXT;
+                  EditText name = create ? field(form, "Full name", textType | android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS) : null;
+                  EditText phone = field(form, "Mobile number (10 digits)", android.text.InputType.TYPE_CLASS_PHONE);
+                  EditText password = field(form, "Password (at least 4 characters)",
+                          textType | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+
+                  TextView go = pill(create ? "Create Account" : "Log In", true);
+                  add(form, go, 20);
+                  TextView other = text(create ? "Already have an account? Log in" : "New here? Create an account", 15, GOLD, true);
+                  other.setPadding(0, dp(12), 0, dp(12));
+                  add(form, other, 8);
+
+                  go.setOnClickListener(v -> {
+                      String number = phone.getText().toString().trim();
+                      String pass = password.getText().toString();
+                      if (!number.matches("[0-9]{10}")) { toast("Enter a 10 digit mobile number"); return; }
+                      if (pass.length() < 4) { toast("Password needs at least 4 characters"); return; }
+                      if (create) {
+                          String full = name.getText().toString().trim();
+                          if (full.isEmpty()) { toast("Enter your name"); return; }
+                          String salt = java.util.UUID.randomUUID().toString();
+                          account().edit().clear().putString("name", full).putString("phone", number)
+                                  .putString("salt", salt).putString("hash", hash(salt, pass))
+                                  .putBoolean("in", true).apply();
+                      } else {
+                          if (!number.equals(account().getString("phone", ""))
+                                  || !hash(account().getString("salt", ""), pass).equals(account().getString("hash", ""))) {
+                              toast("Wrong number or password");
+                              return;
+                          }
+                          account().edit().putBoolean("in", true).apply();
+                      }
+                      root.removeView(page);
+                  });
+                  other.setOnClickListener(v -> {
+                      if (!create && account().contains("hash")) {
+                          new android.app.AlertDialog.Builder(this).setTitle("New account?")
+                                  .setMessage("This phone keeps one account. A new one replaces the old one.")
+                                  .setPositiveButton("Continue", (d, w) -> { root.removeView(page); showAuth(root, true); })
+                                  .setNegativeButton("Cancel", null).show();
+                          return;
+                      }
+                      if (create && !account().contains("hash")) { toast("No account on this phone yet"); return; }
+                      root.removeView(page);
+                      showAuth(root, !create);
+                  });
+                  root.addView(page);
+              }
+
+              private void showProfile(FrameLayout root) {
+                  android.app.Dialog screen = new android.app.Dialog(this, android.R.style.Theme_Material_NoActionBar);
+                  LinearLayout list = column();
+                  list.setPadding(dp(24), dp(36), dp(24), dp(24));
+                  String full = account().getString("name", "Member");
+
+                  TextView avatar = text(full.substring(0, 1).toUpperCase(), 40, DARK, true);
+                  avatar.setBackground(shape(GOLD, 48, WHITE));
+                  LinearLayout.LayoutParams round = new LinearLayout.LayoutParams(dp(96), dp(96));
+                  round.gravity = Gravity.CENTER;
+                  list.addView(avatar, round);
+                  add(list, text(full, 26, GOLD, true), 12);
+                  add(list, text("\uD83D\uDCF1 " + account().getString("phone", ""), 16, WHITE, false), 4);
+                  add(list, text("Selected plan: " + account().getString("plan", "None")
+                          + "\n(Payment is confirmed by the gym)", 14, GREY, false), 10);
+
+                  int number = android.text.InputType.TYPE_CLASS_NUMBER;
+                  EditText age = field(list, "Age", number);
+                  EditText goal = field(list, "Fitness goal (e.g. muscle gain)", android.text.InputType.TYPE_CLASS_TEXT);
+                  age.setText(account().getString("age", ""));
+                  goal.setText(account().getString("goal", ""));
+
+                  TextView save = pill("Save Profile", true);
+                  save.setOnClickListener(v -> {
+                      account().edit().putString("age", age.getText().toString())
+                              .putString("goal", goal.getText().toString()).apply();
+                      toast("Profile saved");
+                  });
+                  add(list, save, 18);
+                  TextView out = pill("Log Out", false);
+                  out.setOnClickListener(v -> {
+                      account().edit().putBoolean("in", false).apply();
+                      screen.dismiss();
+                      showAuth(root, false);
+                  });
+                  add(list, out, 10);
+                  TextView close = pill("Back", false);
+                  close.setOnClickListener(v -> screen.dismiss());
+                  add(list, close, 10);
+
+                  ScrollView scroll = new ScrollView(this);
+                  scroll.setBackground(new GoldBackground());
+                  scroll.addView(list);
+                  screen.setContentView(scroll);
+                  screen.show();
               }
 
               private void paint(LinearLayout card, boolean selected) {
