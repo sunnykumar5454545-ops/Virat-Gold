@@ -97,6 +97,59 @@ jobs:
                   add(timing, text("\uD83C\uDF19  Shaam: 4:00 - 6:00 PM", 18, WHITE, true), 12);
                   add(box, timing, 10);
 
+                  add(box, text("AAJ KA WORKOUT", 18, GOLD, true), 24);
+                  // Sunday se Saturday
+                  String[] plans = {
+                          "REST DAY\n\nAaram karein, halki stretching",
+                          "CHEST DAY\n\nFly Machine: 20/20/15\nDecline DB Press: 20/15/15\nBench Press: 20/15/15\nIncline Press: 20/15/15\nHammer Chest Press: 20/15/15\nCable Crossover: 20/15/15\nPush-up: 3 x Max",
+                          "BACK DAY\n\nOne Arm DB Row: 20/15/15/10\nPull Down: 20/20/15/10\nSeated Cable Row: 20/20/20\nHammer Lat Pull: 20/20/20\nT-Bar Row: 15/15/15",
+                          "LEG DAY\n\nLeg Extension: 25/20/15/15\nLunges: 20/15/15/15\nSquats: 20/20/20\nLeg Press: 20/20/20\nCalf Raises: 25/25/25",
+                          "SHOULDER DAY\n\nFront Raise: 25/15/15\nUpright Row: 25/15/15\nArnold Press: 25/15/15\nShoulder Press: 20/15/15/15\nSide Lateral Raise: 40/15/15/15\nShrug / Face Pull: 20/20/20",
+                          "BICEP DAY\n\nEZ Bar Curl: 20/15/15\nPreacher Curl: 20/15/15\nDB Bicep Curl: 20/15/15\nHammer Curl: trainer se poochein\nWide Grip BB Curl: trainer se poochein",
+                          "TRICEP DAY\n\nOverhead Tricep: 20/15/15\nPush Down: 20/15/15/15\nTricep Kickback (DB/Cable): 15/15/15\nRope Press Down: 20/15/15\nTricep Dips: 20/20/20"};
+                  int day = java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) - 1;
+                  TextView workout = text(plans[day], 18, WHITE, true);
+                  workout.setBackground(shape(0xFF1C1C1C, 18, GOLD));
+                  workout.setPadding(dp(16), dp(18), dp(16), dp(18));
+                  add(box, workout, 10);
+
+                  Button week = new Button(this);
+                  week.setText("Poore hafte ka plan dekhein");
+                  week.setOnClickListener(v -> {
+                      String[] names = {"SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"};
+                      StringBuilder all = new StringBuilder();
+                      for (int i = 1; i <= 7; i++) {
+                          all.append(names[i % 7]).append(" - ").append(plans[i % 7]).append("\n\n");
+                      }
+                      all.append("Pehle 5-10 min warm-up karein. Tez dard ho to ruk jayein.");
+                      new android.app.AlertDialog.Builder(this).setTitle("Weekly Plan")
+                              .setMessage(all).setPositiveButton("Band karein", null).show();
+                  });
+                  add(box, week, 8);
+
+                  add(box, text("BMI CALCULATOR", 18, GOLD, true), 24);
+                  EditText weight = input("Weight (kg)");
+                  EditText height = input("Height (cm)");
+                  add(box, weight, 6);
+                  add(box, height, 6);
+                  TextView result = text("", 18, WHITE, true);
+                  Button calc = new Button(this);
+                  calc.setText("BMI nikalein");
+                  calc.setOnClickListener(v -> {
+                      try {
+                          double w = Double.parseDouble(weight.getText().toString());
+                          double h = Double.parseDouble(height.getText().toString()) / 100;
+                          if (w < 20 || w > 300 || h < 1 || h > 2.5) throw new NumberFormatException();
+                          double bmi = w / (h * h);
+                          String type = bmi < 18.5 ? "Underweight" : bmi < 25 ? "Normal" : bmi < 30 ? "Overweight" : "Obese";
+                          result.setText(String.format(java.util.Locale.US, "BMI: %.1f (%s)\nAdults ke liye andaza", bmi, type));
+                      } catch (NumberFormatException e) {
+                          result.setText("Sahi weight aur height likhein");
+                      }
+                  });
+                  add(box, calc, 8);
+                  add(box, result, 8);
+
                   TextView join = text("WhatsApp par Join Karein  \u27A4", 18, DARK, true);
                   join.setBackground(shape(0xFF25D366, 40, 0xFF25D366));
                   join.setPadding(dp(16), dp(18), dp(16), dp(18));
@@ -110,6 +163,18 @@ jobs:
                       }
                   });
                   add(box, join, 28);
+
+                  TextView call = text("\uD83D\uDCDE  Call Karein", 18, GOLD, true);
+                  call.setBackground(shape(DARK, 40, GOLD));
+                  call.setPadding(dp(16), dp(18), dp(16), dp(18));
+                  call.setOnClickListener(v -> {
+                      try {
+                          startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:+919005189167")));
+                      } catch (Exception e) {
+                          Toast.makeText(this, "Dialer nahi mila", Toast.LENGTH_LONG).show();
+                      }
+                  });
+                  add(box, call, 12);
 
                   ScrollView scroll = new ScrollView(this);
                   scroll.setFillViewport(true);
@@ -127,6 +192,15 @@ jobs:
                   add(card, text(price, 30, best ? DARK : WHITE, true), 4);
                   add(card, text(note, 13, best ? DARK : GOLD, false), 4);
                   return card;
+              }
+
+              private EditText input(String hint) {
+                  EditText e = new EditText(this);
+                  e.setHint(hint);
+                  e.setTextColor(WHITE);
+                  e.setHintTextColor(GREY);
+                  e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+                  return e;
               }
 
               private LinearLayout column() {
