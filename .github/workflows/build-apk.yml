@@ -1,204 +1,1299 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Virat Gold Gym</title>
-<meta name="claude:search" content="A black-and-gold gym app with a home screen for membership, timing, BMI and contact. It includes a workout tracker with routines, a rest timer, muscle recovery and progress charts.">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#000;--card:#171822d9;--ink:#f6f0df;--mute:#a89f88;--line:#3a3320;--gold:#e3b53c;--dim:#806522;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body::after{content:"";position:fixed;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cg fill='%23e3b53c' fill-opacity='.09' transform='rotate(-30 130 130)'%3E%3Cpath d='M60 100h18v60H60zM82 90h20v80H82zM102 122h56v16h-56zM158 90h20v80h-20zM182 100h18v60h-18z'/%3E%3C/g%3E%3C/svg%3E"),radial-gradient(ellipse at 100% 0,#8a640088,transparent 55%),radial-gradient(ellipse at 0 80%,#7a580077,transparent 55%),repeating-linear-gradient(135deg,#e3b53c12 0 2px,transparent 2px 34px),#090908}
-body{margin:0;color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif}
-main{display:block;max-width:520px;margin:auto;padding:20px 16px 160px}
-h1,h2{font-family:'Barlow Condensed','Arial Narrow',sans-serif;margin:0 0 8px;line-height:1.1}
-h1{font-size:40px;color:var(--gold)}h2{font-size:24px}
-select,button,input{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:8px;min-height:44px;padding:6px 12px}
-button{cursor:pointer;font-weight:600}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}.row input{width:76px;text-align:center}
-.gold,.on{background:var(--gold);border-color:var(--gold);color:#000}
-.set{width:52px;height:52px;border-radius:50%;padding:0}
-.mute{color:var(--mute);font-size:14px}
-nav,#rest{position:fixed;left:0;right:0}
-nav{bottom:0;display:flex;background:#0c0b08;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
-nav button{flex:1;border:0;background:none;color:var(--mute)}nav button.on{color:var(--gold)}
-#rest{bottom:calc(58px + env(safe-area-inset-bottom,0px));display:none;justify-content:center;align-items:center;gap:16px;padding:8px;background:var(--gold);color:#000;font:700 28px 'Barlow Condensed',sans-serif}
-svg{display:block;width:100%}
-nav button{padding:4px 0;font-size:13px;min-width:0}
-.hero{text-align:center}.hero h1{font-size:54px;margin:12px 0 0}.hero p{margin:4px 0 16px;color:var(--mute)}.hero b{letter-spacing:.7em;margin-left:.7em}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid button{min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-color:var(--dim);border-radius:22px;font-size:19px}.grid button:last-child{grid-column:1/-1}.grid svg{width:34px;height:34px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#news textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px}
-#news p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 4px}#news{margin-top:16px}
-#off{display:none;position:fixed;inset:0;z-index:20;background:#090908;place-content:center;text-align:center;padding:24px}
-#auth{position:fixed;inset:0;z-index:15;background:#090908;overflow:auto;padding:48px 20px}
-#auth form{max-width:360px;margin:auto;display:grid;gap:10px}#auth h1{text-align:center}
-</style></head><body>
-<main><div id="view"></div><section id="news"><h2>Messages from the gym</h2>
-<button id="logout">Log out</button><div id="compose" hidden><textarea id="text" rows="3" maxlength="500" aria-label="Message to everyone" placeholder="Write a message to everyone"></textarea><button class="gold" id="send">Send to everyone</button></div>
-<p id="status" class="mute" role="status">Loading messages…</p><div id="msgs"></div></section></main>
-<div id="auth"><form id="af"><h1>Virat Gold Gym</h1>
-<input id="an" autocomplete="name" placeholder="Name (new accounts)" aria-label="Name">
-<input id="ae" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required>
-<input id="ap" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password">
-<button class="gold">Log in</button><button type="button" id="reg">Create account</button><button type="button" id="forgot">Forgot password</button>
-<p id="am" role="status"></p></form></div>
-<div id="off" role="alert"><h1>No internet</h1><p>Turn on mobile data or Wi-Fi to use the app.</p></div>
-<div id="rest" role="timer"><span id="clock"></span><button id="skip" style="color:var(--ink)">Skip rest</button></div>
-<nav id="nav"></nav>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script>
-// Edit your gym details here
-const INFO={Membership:[['Monthly','Add price'],['3 months','Add price'],['Yearly','Add price']],
-Timing:[['Monday to Saturday','Add hours'],['Sunday','Add hours']],
-Contact:[['Phone','Add number'],['Address','Add address']]};
-const ICON={Membership:'M3 6h18v12H3zM3 10h18M6 15h5',Timing:'M12 3a9 9 0 1 0 .1 0M12 7v5l4 2',Workout:'M3 9v6M6 6v12M6 12h12M18 6v12M21 9v6',BMI:'M12 4v16M5 7h14M5 7l-3 7h6zM19 7l-3 7h6zM8 20h8',Contact:'M6 3h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 4 5a2 2 0 0 1 2-2'};
-let page='',bmi='';
-function home(){
- if(page){const back='<button data-back>Back</button>';
-  if(page=='BMI')return back+`<h1 style="margin-top:12px">BMI</h1><section><div class="row"><input id="h" type="number" aria-label="Height in cm">cm<input id="w" type="number" aria-label="Weight in kg">kg<button class="gold" data-bmi>Calculate</button></div><p role="status">${bmi}</p><p class="mute">For adults. Uses the cut-offs common in India (overweight from 23, obese from 25). BMI can’t tell muscle from fat.</p></section>`;
-  return back+`<h1 style="margin-top:12px">${page}</h1>`+INFO[page].map(x=>`<section><h2>${x[0]}</h2><span class="mute">${x[1]}</span></section>`).join('');
- }
- return `<div class="hero"><svg viewBox="0 0 96 96" style="width:96px;margin:auto" aria-hidden="true"><rect width="96" height="96" rx="24" fill="#121212" stroke="var(--dim)"/><path fill="var(--gold)" d="M19 30h9v-6h10v18h20V24h10v6h9v36h-9v6H58V54H38v18H28v-6h-9z"/></svg><h1>VIRAT GOLD</h1><b>GYM</b><p>Train hard, stay fit</p></div><button style="width:100%;margin-bottom:12px;border-color:var(--gold);border-radius:30px;color:var(--gold)" data-tab="Me">My profile</button><div class="grid">${Object.keys(ICON).map(k=>`<button data-page="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>${k}</button>`).join('')}</div>`;
-}
-const $=id=>document.getElementById(id);
-const BASE={'Bench press':['Chest',40,8],'Incline dumbbell press':['Chest',14,10],'Push-up':['Chest',0,12],'Overhead press':['Shoulders',25,8],'Lateral raise':['Shoulders',6,12],'Barbell row':['Back',40,8],'Lat pulldown':['Back',40,10],'Deadlift':['Back',60,5],'Dumbbell curl':['Arms',10,12],'Triceps pushdown':['Arms',20,12],'Plank (seconds)':['Abs',0,30],'Hanging knee raise':['Abs',0,10],'Squat':['Quads',50,8],'Leg press':['Quads',80,12],'Romanian deadlift':['Hamstrings',40,10],'Leg curl':['Hamstrings',30,12],'Calf raise':['Calves',40,15]};
-const LIB={...BASE};
-let S={plans:{Push:['Bench press','Overhead press','Incline dumbbell press','Triceps pushdown'],Pull:['Deadlift','Barbell row','Lat pulldown','Dumbbell curl'],Legs:['Squat','Romanian deadlift','Leg press','Calf raise']},ex:{},log:[]};
-try{const o=JSON.parse(localStorage.getItem('plateup:'+(localStorage.getItem('uid')||'')));if(o&&o.plans){S.log=o.log||[];S.ex=o.ex||{};S.custom=o.custom;S.me=o.me;S.kg=o.kg;S.plans=o.custom?{}:S.plans;
- for(const k in o.plans)S.plans[k]=o.plans[k].map(e=>{if(typeof e=='string')return e;S.ex[e.n]={w:e.w,r:e.r,done:e.done};return e.n})}}catch(e){}
-S.custom=S.custom||{};S.me=S.me||{name:'',goal:'Build muscle'};S.kg=S.kg||[];Object.assign(LIB,S.custom);
-const save=()=>{try{localStorage.setItem('plateup:'+(localStorage.getItem('uid')||''),JSON.stringify(S))}catch(e){}};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const info=n=>LIB[n]||['Other',10,10];
-const MUS=[...new Set(Object.values(BASE).map(x=>x[0]))];
-const rec=m=>{const l=S.log.filter(s=>s.ex.some(e=>info(e.n)[0]==m)).at(-1);return l?Math.min(100,Math.floor((Date.now()-l.d)/36e5/48*100)):100};
-const get=n=>S.ex[n]=S.ex[n]||{w:info(n)[1],r:info(n)[2],done:[0,0,0]};
-let tab='Home',q='',mus='All',open='',pick='Push',end=0,msg='';
-const btns=(list,cur,k)=>'<div class="row" style="margin-bottom:12px">'+list.map(x=>`<button class="${x==cur?'on':''}" data-${k}="${esc(x)}">${esc(x)}</button>`).join('')+'</div>';
+name: Virat Gold APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.7'}
+      - name: Create app
+        run: |
+          mkdir -p app/src/main/java/com/viratgold/gym app/src/main/res/drawable
+          cat > settings.gradle <<'X'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = 'ViratGold'
+          include ':app'
+          X
+          cat > app/build.gradle <<'X'
+          plugins { id 'com.android.application' version '8.5.2' }
+          android {
+              namespace 'com.viratgold.gym'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'com.viratgold.gym'
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+          }
+          X
+          cat > app/src/main/AndroidManifest.xml <<'X'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <application android:allowBackup="false" android:label="Virat Gold" android:icon="@drawable/icon"
+                  android:theme="@android:style/Theme.Material.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          X
+          cat > app/src/main/res/drawable/icon.xml <<'X'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#111111" android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="#F5C542" android:pathData="M22,34h10v40h-10z M32,28h10v52h-10z M42,50h24v8h-24z M66,28h10v52h-10z M76,34h10v40h-10z"/>
+          </vector>
+          X
+          cat > app/src/main/java/com/viratgold/gym/MainActivity.java <<'X'
+          package com.viratgold.gym;
 
-function recovery(){
- const last={};S.log.forEach(s=>s.ex.forEach(e=>last[info(e.n)[0]]=s.d));
- const state=m=>{const h=(Date.now()-last[m])/36e5;return h<24?2:h<48?1:0};
- const c=m=>['#3a372f','var(--dim)','var(--gold)'][state(m)];
- const r=(m,x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${c(m)}"><title>${m}</title></rect>`;
- const body=(o,t,parts)=>`<g transform="translate(${o})" fill="#3a372f"><circle cx="60" cy="18" r="14"/>${r('Shoulders',18,36,24,20)}${r('Shoulders',78,36,24,20)}${r('Arms',14,59,16,62)}${r('Arms',90,59,16,62)}${parts}${r('Calves',37,212,20,58)}${r('Calves',63,212,20,58)}<text x="60" y="292" text-anchor="middle" fill="var(--mute)" font-size="13">${t}</text></g>`;
- return `<h1>Recovery</h1><section><svg viewBox="0 0 280 300" role="img" aria-label="Muscle recovery, front and back">
- ${body('10,0','Front',r('Chest',44,38,32,32)+r('Abs',47,73,26,58)+r('Quads',36,135,22,73)+r('Quads',62,135,22,73))}
- ${body('150,0','Back',r('Back',44,38,32,93)+r('Hamstrings',36,135,22,73)+r('Hamstrings',62,135,22,73))}</svg></section>
- <section>${MUS.map(m=>`<div class="row"><span style="flex:1">${m}</span><b>${rec(m)}%</b></div>`).join('')}<p class="mute">A rough estimate that counts 48 hours as fully recovered.</p></section>`;
-}
-function today(){
- const k=Object.keys(S.plans),last=S.log.at(-1),n=k[last?(k.indexOf(last.day)+1)%k.length:0];
- return `<h1>${S.me.name?'Hi, '+esc(S.me.name):'Today'}</h1><section><p class="mute">Next workout</p><h2>${esc(n)}</h2>${S.plans[n].map(x=>`<div class="row"><span style="flex:1">${esc(x)}<br><span class="mute">${get(x).done.length} sets × ${get(x).r}</span></span><span class="mute">${esc(info(x)[0])} ${rec(info(x)[0])}%</span></div>`).join('')}<div class="row"><button class="gold" style="flex:1" data-open="${esc(n)}">Start workout</button></div></section>`;
-}
-function me(){
- const days=new Set(S.log.map(s=>new Date(s.d).toDateString())),now=new Date();
- const week=[0,1,2,3,4,5,6].map(i=>{const d=new Date(now);d.setDate(now.getDate()-now.getDay()+i);return `<span style="text-align:center;flex:1;color:${days.has(d.toDateString())?'var(--gold)':'var(--mute)'}">${'SMTWTFS'[i]}<br>${d.getDate()}<br>${days.has(d.toDateString())?'●':'○'}</span>`}).join('');
- const w=S.kg.slice(-12),lo=Math.min(...w),r=Math.max(...w)-lo||1;
- return `<h1>Me</h1><section><div class="row"><input id="name" style="width:100%;text-align:left" placeholder="Your name" aria-label="Your name" value="${esc(S.me.name)}"><select id="goal" aria-label="Goal">${['Build muscle','Get stronger','Stay fit'].map(g=>`<option ${g==S.me.goal?'selected':''}>${g}</option>`).join('')}</select></div></section>
- <section><h2>This week</h2><div class="row">${week}</div></section>
- <section><h2>Body weight</h2><div class="row"><input id="kg" type="number" step="0.1" min="0" aria-label="Body weight in kg">kg<button data-kg>Log weight</button></div>${w.length?`<svg viewBox="0 0 300 90" role="img" aria-label="Body weight over time"><polyline fill="none" stroke="var(--gold)" stroke-width="3" stroke-linecap="round" points="${(w.length>1?w:[w[0],w[0]]).map((v,i)=>`${8+i*284/Math.max(w.length-1,1)},${80-(v-lo)/r*70}`).join(' ')}"/></svg><p class="mute">Latest ${w.at(-1)} kg</p>`:''}</section>`+progress();
-}
-function progress(){
- if(!S.log.length)return '<h2>Progress</h2><section>No workouts yet. Start a routine, tick your sets and tap “Finish workout”.</section>';
- const chart=(a,label)=>{const hi=Math.max(...a)||1,w=300/a.length;
-  return `<svg viewBox="0 0 300 90" role="img" aria-label="${label}">${a.map((v,i)=>`<rect x="${i*w+3}" y="${88-v/hi*84}" width="${Math.min(w-6,40)}" height="${v/hi*84+2}" rx="3" fill="var(--gold)"/>`).join('')}</svg>`};
- const vol=S.log.slice(-10).map(s=>s.ex.reduce((t,e)=>t+e.w*e.r*e.sets,0)),m={};
- S.log.forEach(s=>s.ex.forEach(e=>(m[e.n]=m[e.n]||[]).push(e.w)));
- return `<h2>Progress</h2><p>${S.log.length} workouts logged</p><section><h2>Total lifted per workout</h2>${chart(vol,'Volume per workout')}<div class="mute">Latest ${vol.at(-1)} kg</div></section>`+
- Object.keys(m).map(n=>`<section><h2>${esc(n)}</h2>${chart(m[n].slice(-10),'Weight per workout')}<div class="mute">Latest ${m[n].at(-1)} kg, best ${Math.max(...m[n])} kg</div></section>`).join('');
-}
-function routines(){
- if(!open)return '<h1>Plans</h1><div class="row" style="margin-bottom:12px"><input id="rname" style="flex:1;width:auto" placeholder="Routine name" aria-label="New routine name"><button data-new>New routine</button></div>'+(msg?`<p role="status">${msg}</p>`:'')+Object.entries(S.plans).map(([k,l])=>`<section><h2>${esc(k)}</h2><p class="mute">${l.map(esc).join(', ')||'No exercises yet'}</p><button class="gold" data-open="${esc(k)}">Start workout</button></section>`).join('');
- return `<button data-back>Back</button><h1 style="margin-top:12px">${esc(open)}</h1>${msg?`<p role="status">${msg}</p>`:''}`+S.plans[open].map((n,i)=>{const e=get(n);
-  return `<section><h2>${esc(n)}</h2><div class="row"><input type="number" min="0" step="0.5" value="${e.w}" data-n="${esc(n)}" data-k="w" aria-label="Weight in kg">kg ×<input type="number" min="1" value="${e.r}" data-n="${esc(n)}" data-k="r" aria-label="Reps">reps</div>
-  <div class="row">${e.done.map((d,j)=>`<button class="set ${d?'on':''}" data-n="${esc(n)}" data-set="${j}" aria-pressed="${!!d}" aria-label="Set ${j+1}">${d?'✓':j+1}</button>`).join('')}<button data-n="${esc(n)}" data-more>Add set</button><button data-del="${i}">Remove</button></div></section>`}).join('')+'<button class="gold" style="width:100%" data-finish>Finish workout</button>';
-}
-function list(){
- const r=Object.entries(LIB).filter(([n,x])=>n.toLowerCase().includes(q.toLowerCase())&&(mus=='All'||x[0]==mus));
- return r.map(([n,x])=>{const has=S.plans[pick].includes(n);return `<section class="row"><div style="flex:1"><h2>${esc(n)}</h2><span class="mute">${esc(x[0])}</span></div><button data-add="${esc(n)}" ${has?'disabled':''}>${has?'Added':'Add'}</button></section>`}).join('')||`<section>No match. Add it as your own exercise.<div class="row"><select id="cm" aria-label="Muscle">${MUS.map(m=>`<option>${m}</option>`).join('')}</select><button data-custom>Add exercise</button></div></section>`;
-}
-function library(){
- if(!S.plans[pick])pick=Object.keys(S.plans)[0];
- return `<h1>Exercises</h1><input id="q" style="width:100%;text-align:left" placeholder="Search exercises" aria-label="Search exercises" value="${esc(q)}">${btns(['All',...MUS],mus,'mus')}<p class="mute">Add to routine</p>${btns(Object.keys(S.plans),pick,'pick')}<div id="list">${list()}</div>`;
-}
-function draw(){
- $('news').style.display=tab=='Home'&&!page?'':'none';
- $('view').innerHTML={Home:home,Today:today,Plans:routines,Exercises:library,Body:recovery,Me:me}[tab]();
- $('nav').innerHTML=['Home','Today','Plans','Exercises','Body','Me'].map(t=>`<button class="${t==tab?'on':''}" data-tab="${t}">${t=='Today'?'Workout':t}</button>`).join('');
-}
-document.addEventListener('click',ev=>{
- const b=ev.target.closest('button');if(!b)return;
- if(b.id=='skip'){end=0;tick();return}
- const d=b.dataset;msg='';
- if(d.page){if(d.page=='Workout')tab='Today';else page=d.page;bmi='';scrollTo(0,0)}
- else if('bmi' in d){const h=$('h').value/100,w=+$('w').value;if(!(h>0&&w>0))bmi='Enter your height and weight.';else{const v=w/h/h;bmi=`Your BMI is ${v.toFixed(1)}: ${v<18.5?'underweight':v<23?'healthy range':v<25?'overweight':'obese'}.`}}
- else if(d.tab){page='';tab=d.tab;open='';scrollTo(0,0)}
- else if(d.open){tab='Plans';open=d.open;scrollTo(0,0)}
- else if('back' in d){open='';page=''}
- else if(d.mus)mus=d.mus;
- else if('new' in d){const n=$('rname').value.trim();if(!n||n in S.plans)return;S.plans[n]=[];pick=n;tab='Exercises'}
- else if('custom' in d){const n=q.trim();if(!n||n in LIB)return;LIB[n]=S.custom[n]=[$('cm').value,10,10];S.plans[pick].push(n)}
- else if('kg' in d){const v=+$('kg').value;if(!(v>0))return;S.kg.push(v)}
- else if(d.pick)pick=d.pick;
- else if(d.add)S.plans[pick].push(d.add);
- else if('set' in d){const e=get(d.n);e.done[d.set]=e.done[d.set]?0:1;if(e.done[d.set]){end=Date.now()+90000;tick()}}
- else if('more' in d)get(d.n).done.push(0);
- else if('del' in d){if(b.textContent=='Remove'){b.textContent='Tap again to remove';return}S.plans[open].splice(d.del,1)}
- else if('finish' in d){
-  const done=S.plans[open].map(n=>({n,w:get(n).w,r:get(n).r,sets:get(n).done.filter(Boolean).length})).filter(e=>e.sets);
-  if(!done.length)msg='Tick at least one set before finishing.';
-  else{S.log.push({d:Date.now(),day:open,ex:done});S.plans[open].forEach(n=>get(n).done=get(n).done.map(()=>0));open='';end=0;tick();msg='Workout saved.'}
-  scrollTo(0,0);
- }
- save();draw();
-});
-document.addEventListener('change',ev=>{const d=ev.target.dataset,id=ev.target.id;if(id=='name'||id=='goal'){S.me[id]=ev.target.value;save()}if(!d.k)return;get(d.n)[d.k]=Math.max(0,+ev.target.value||0);save();draw()});
-document.addEventListener('input',ev=>{if(ev.target.id=='q'){q=ev.target.value;$('list').innerHTML=list()}});
-function tick(){const s=Math.ceil((end-Date.now())/1000);$('rest').style.display=s>0?'flex':'none';
- if(s>0)$('clock').textContent=`Rest ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
-setInterval(tick,500);draw();
-const net=()=>$('off').style.display=navigator.onLine?'none':'grid';
-addEventListener('online',net);addEventListener('offline',net);net();
-// 1. Paste your values from the Firebase console
-firebase.initializeApp({apiKey:'PASTE',authDomain:'PASTE',projectId:'PASTE',appId:'PASTE'});
-const OWNER_UID='PASTE_OWNER_UID';
-const auth=firebase.auth(),db=firebase.firestore();
-const say=t=>$('am').textContent=t;
-let stop=null;
-$('af').onsubmit=async ev=>{ev.preventDefault();say('Checking…');
- try{const {user}=await auth.signInWithEmailAndPassword($('ae').value,$('ap').value);
-  if(!user.emailVerified){await user.sendEmailVerification();await auth.signOut();say('Verify your email first. We sent you a link.')}}
- catch(e){say('Could not log in. Check your email and password.')}};
-$('reg').onclick=async()=>{const name=$('an').value.trim(),pw=$('ap').value;
- if(!name||pw.length<10)return say('Enter your name and a password of 10 or more characters.');
- try{const {user}=await auth.createUserWithEmailAndPassword($('ae').value,pw);
-  await user.updateProfile({displayName:name});await user.sendEmailVerification();await auth.signOut();
-  say('Account created. Open the link in your email, then log in.')}
- catch(e){say('Could not create the account. Check your email address, or try logging in.')}};
-$('forgot').onclick=async()=>{try{await auth.sendPasswordResetEmail($('ae').value)}catch(e){if(e.code=='auth/invalid-email')return say('Enter your email first.')}
- say('If that email has an account, a reset link is on its way.')};
-$('logout').onclick=()=>auth.signOut();
-auth.onAuthStateChanged(user=>{
- const uid=user&&user.emailVerified?user.uid:'';
- if(uid!=(localStorage.getItem('uid')||'')){localStorage.setItem('uid',uid);return location.reload()}
- $('auth').style.display=uid?'none':'block';
- if(!uid||stop)return;
- if(!S.me.name){S.me.name=user.displayName||'';save();draw()}
- const owner=uid==OWNER_UID;$('compose').hidden=!owner;
- stop=db.collection('news').orderBy('at','desc').limit(20).onSnapshot(snap=>{
-  $('status').textContent=snap.empty?'No messages yet.':'';
-  $('msgs').replaceChildren(...snap.docs.map(d=>{const m=d.data(),box=document.createElement('div');box.className='row';
-   const p=document.createElement('p');p.style.width='100%';p.textContent=m.text;
-   const t=document.createElement('span');t.className='mute';t.textContent=new Date(m.at).toLocaleString();box.append(p,t);
-   if(owner){const x=document.createElement('button');x.textContent='Delete';x.onclick=()=>d.ref.delete().catch(()=>$('status').textContent='Could not delete.');box.append(x)}
-   return box}));
- },()=>$('status').textContent='Could not load messages.');
-});
-$('send').onclick=async()=>{const text=$('text').value.trim();if(!text)return;$('send').disabled=true;
- try{await db.collection('news').add({text,at:Date.now()});$('text').value='';$('status').textContent='Sent.'}
- catch(e){$('status').textContent='Not sent. Please try again.'}
- $('send').disabled=false};
-</script></body></html>
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.graphics.Canvas;
+          import android.graphics.Paint;
+          import android.graphics.Typeface;
+          import android.graphics.drawable.GradientDrawable;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.view.Gravity;
+          import android.widget.*;
+
+          public class MainActivity extends Activity {
+              // Only people who can edit this GitHub file can send a message to members
+              private static final String NOTICE_URL =
+                      "https://raw.githubusercontent.com/sunnykumar5454545-ops/viratgold-notice/main/notice.txt";
+              // Enter the gym UPI ID here, like "name@bank"
+              private static final String UPI_ID = "princep2527-3@okhdfcbank";
+
+              private static final int GOLD = 0xFFF5C542, WHITE = 0xFFFFFFFF, GREY = 0xFFA9A9B8, DARK = 0xFF0B0B12,
+                      PANEL = 0xEE15151F, EDGE = 0xFF4A3B14, RED = 0xFFFF5A36, GREEN = 0xFF4ADE80;
+              private static final String[] DAYS = {"SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"};
+              private static final String[] MUSCLES = {"Rest", "Chest", "Back", "Legs", "Shoulders", "Biceps", "Triceps"};
+              private static final String[] TABS = {"Home", "Routines", "Exercises", "Recovery", "Account"};
+              private static final String[] ICONS = {"\uD83C\uDFE0", "\uD83D\uDCCB", "\uD83C\uDFCB\uFE0F", "\uD83D\uDD0B", "\uD83D\uDC64"};
+
+              private final String[] plans = {
+                      "REST DAY\n\nRelax and do light stretching",
+                      "CHEST DAY\n\nFly Machine: 20/20/15\nDecline DB Press: 20/15/15\nBench Press: 20/15/15\nIncline Press: 20/15/15\nHammer Chest Press: 20/15/15\nCable Crossover: 20/15/15\nPush-up: 3 x Max",
+                      "BACK DAY\n\nOne Arm DB Row: 20/15/15/10\nPull Down: 20/20/15/10\nSeated Cable Row: 20/20/20\nHammer Lat Pull: 20/20/20\nT-Bar Row: 15/15/15",
+                      "LEG DAY\n\nLeg Extension: 25/20/15/15\nLunges: 20/15/15/15\nSquats: 20/20/20\nLeg Press: 20/20/20\nCalf Raises: 25/25/25",
+                      "SHOULDER DAY\n\nFront Raise: 25/15/15\nUpright Row: 25/15/15\nArnold Press: 25/15/15\nShoulder Press: 20/15/15/15\nSide Lateral Raise: 40/15/15/15\nShrug / Face Pull: 20/20/20",
+                      "BICEP DAY\n\nEZ Bar Curl: 20/15/15\nPreacher Curl: 20/15/15\nDB Bicep Curl: 20/15/15\nHammer Curl: ask your trainer\nWide Grip BB Curl: ask your trainer",
+                      "TRICEP DAY\n\nOverhead Tricep: 20/15/15\nPush Down: 20/15/15/15\nTricep Kickback (DB/Cable): 15/15/15\nRope Press Down: 20/15/15\nTricep Dips: 20/20/20"};
+
+              private int months = 0, amount = 0, tab = 0;
+              private TextView notice;
+              private FrameLayout root;
+              private LinearLayout content, bar;
+              private ScrollView pager;
+
+              @Override
+              protected void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  content = column();
+                  content.setPadding(dp(16), dp(20), dp(16), dp(24));
+                  pager = new ScrollView(this);
+                  pager.addView(content);
+                  bar = new LinearLayout(this);
+                  bar.setBackgroundColor(0xF50E0E16);
+                  bar.setPadding(dp(4), dp(8), dp(4), dp(8));
+
+                  LinearLayout screen = column();
+                  screen.setBackground(new GoldBackground());
+                  screen.addView(pager, new LinearLayout.LayoutParams(-1, 0, 1));
+                  screen.addView(bar, new LinearLayout.LayoutParams(-1, -2));
+                  root = new FrameLayout(this);
+                  root.addView(screen);
+                  setContentView(root);
+
+                  if (state != null) tab = state.getInt("tab", 0);
+                  open(tab);
+                  if (expired()) lock();
+                  if (!account().getBoolean("in", false)) showAuth(root, !account().contains("hash"));
+                  if (state == null) showSplash(root, content);
+              }
+
+              @Override
+              protected void onSaveInstanceState(Bundle state) {
+                  super.onSaveInstanceState(state);
+                  state.putInt("tab", tab);
+              }
+
+              // ---------- account security, login and helpers ----------
+
+              private TextView pill(String label, boolean filled) {
+                  TextView t = text(label, 16, filled ? DARK : GOLD, true);
+                  t.setBackground(shape(filled ? GOLD : DARK, 40, GOLD));
+                  t.setPadding(dp(16), dp(15), dp(16), dp(15));
+                  return t;
+              }
+
+              private android.content.SharedPreferences account() {
+                  return getSharedPreferences("account", MODE_PRIVATE);
+              }
+
+              private EditText field(LinearLayout parent, String hint, int type) {
+                  EditText e = new EditText(this);
+                  e.setHint(hint);
+                  e.setInputType(type);
+                  e.setTextColor(WHITE);
+                  e.setHintTextColor(GREY);
+                  e.setBackground(shape(0xF2161616, 16, 0xFF6B5615));
+                  e.setPadding(dp(16), dp(14), dp(16), dp(14));
+                  add(parent, e, 12);
+                  return e;
+              }
+
+              // Only a salted, slow PBKDF2 hash of the password is stored
+              private String hash(String salt, String password) {
+                  try {
+                      javax.crypto.spec.PBEKeySpec spec = new javax.crypto.spec.PBEKeySpec(
+                              password.toCharArray(), salt.getBytes("UTF-8"), 120000, 256);
+                      byte[] out = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA1")
+                              .generateSecret(spec).getEncoded();
+                      return android.util.Base64.encodeToString(out, android.util.Base64.NO_WRAP);
+                  } catch (Exception e) {
+                      throw new RuntimeException(e);
+                  }
+              }
+
+              private boolean expired() {
+                  long left = account().getLong("left", 0);
+                  return left > 0 && System.currentTimeMillis() - left > 5 * 60 * 1000;
+              }
+
+              private void lock() {
+                  account().edit().putBoolean("in", false).putLong("left", 0).apply();
+              }
+
+              @Override
+              protected void onStart() {
+                  super.onStart();
+                  if (expired()) {
+                      lock();
+                      recreate();
+                  }
+              }
+
+              @Override
+              protected void onStop() {
+                  super.onStop();
+                  account().edit().putLong("left", System.currentTimeMillis()).apply();
+              }
+
+              private void showAuth(FrameLayout root, boolean create) {
+                  ScrollView page = new ScrollView(this);
+                  page.setFillViewport(true);
+                  page.setBackground(new GoldBackground());
+                  page.setClickable(true);
+                  LinearLayout form = column();
+                  form.setGravity(Gravity.CENTER);
+                  form.setPadding(dp(20), dp(32), dp(20), dp(32));
+                  page.addView(form);
+
+                  ImageView logo = new ImageView(this);
+                  logo.setImageResource(R.drawable.icon);
+                  logo.setBackground(shape(DARK, 48, GOLD));
+                  logo.setClipToOutline(true);
+                  LinearLayout.LayoutParams round = new LinearLayout.LayoutParams(dp(96), dp(96));
+                  round.gravity = Gravity.CENTER;
+                  form.addView(logo, round);
+                  add(form, text("VIRAT GOLD", 34, GOLD, true), 12);
+                  add(form, text(create ? "JOIN THE GOLD CLUB \uD83C\uDFC6" : "WELCOME BACK \uD83D\uDD25", 14, WHITE, true), 4);
+
+                  LinearLayout card = column();
+                  card.setBackground(shape(0xE6121212, 28, GOLD));
+                  card.setPadding(dp(18), dp(20), dp(18), dp(20));
+                  add(form, card, 22);
+                  add(card, text(create ? "Create Account" : "Secure Log In", 22, WHITE, true), 0);
+
+                  int textType = android.text.InputType.TYPE_CLASS_TEXT;
+                  int secret = textType | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD;
+                  EditText name = create ? field(card, "\uD83D\uDC64  Full name", textType | android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS) : null;
+                  EditText phone = field(card, "\uD83D\uDCF1  Mobile number", android.text.InputType.TYPE_CLASS_PHONE);
+                  EditText password = field(card, "\uD83D\uDD12  Password", secret);
+                  EditText confirm = create ? field(card, "\uD83D\uDD12  Confirm password", secret) : null;
+
+                  if (create) {
+                      TextView strength = text("Use 8+ characters with letters and numbers", 12, GREY, false);
+                      add(card, strength, 8);
+                      password.addTextChangedListener(new android.text.TextWatcher() {
+                          @Override
+                          public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+
+                          @Override
+                          public void onTextChanged(CharSequence s, int start, int before, int count) {
+                              String p = s.toString();
+                              int score = (p.length() >= 8 ? 1 : 0) + (p.matches(".*[A-Za-z].*") ? 1 : 0)
+                                      + (p.matches(".*[0-9].*") ? 1 : 0) + (p.matches(".*[^A-Za-z0-9].*") ? 1 : 0);
+                              strength.setText(score >= 4 ? "\u25CF\u25CF\u25CF  Strong password"
+                                      : score == 3 ? "\u25CF\u25CF\u25CB  Good password" : "\u25CF\u25CB\u25CB  Weak password");
+                              strength.setTextColor(score >= 4 ? 0xFF69F0AE : score == 3 ? GOLD : 0xFFFF5252);
+                          }
+
+                          @Override
+                          public void afterTextChanged(android.text.Editable s) { }
+                      });
+                  }
+
+                  CheckBox show = new CheckBox(this);
+                  show.setText("Show password");
+                  show.setTextColor(GREY);
+                  show.setOnCheckedChangeListener((b, on) -> {
+                      int type = on ? textType | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD : secret;
+                      password.setInputType(type);
+                      if (confirm != null) confirm.setInputType(type);
+                  });
+                  add(card, show, 8);
+
+                  TextView go = pill(create ? "Create Account  \u27A4" : "Log In  \u27A4", true);
+                  add(card, go, 14);
+                  TextView other = text(create ? "Already have an account? Log in" : "New here? Create an account", 15, GOLD, true);
+                  other.setPadding(0, dp(12), 0, dp(4));
+                  add(card, other, 8);
+                  add(form, text("\uD83D\uDEE1\uFE0F Password stored as a secure hash on this phone", 12, GREY, false), 16);
+
+                  go.setOnClickListener(v -> {
+                      String number = phone.getText().toString().trim();
+                      String pass = password.getText().toString();
+                      if (!number.matches("[0-9]{10}")) { toast("Enter a 10 digit mobile number"); return; }
+                      if (create) {
+                          String full = name.getText().toString().trim();
+                          if (full.isEmpty()) { toast("Enter your name"); return; }
+                          if (pass.length() < 8 || !pass.matches(".*[A-Za-z].*") || !pass.matches(".*[0-9].*")) {
+                              toast("Use 8+ characters with letters and numbers");
+                              return;
+                          }
+                          if (!pass.equals(confirm.getText().toString())) { toast("Passwords do not match"); return; }
+                          String salt = java.util.UUID.randomUUID().toString();
+                          account().edit().clear().putString("name", full).putString("phone", number)
+                                  .putString("salt", salt).putString("hash", hash(salt, pass))
+                                  .putBoolean("in", true).apply();
+                      } else {
+                          long wait = account().getLong("until", 0) - System.currentTimeMillis();
+                          if (wait > 0) { toast("Locked. Try again in " + (wait / 1000 + 1) + " seconds"); return; }
+                          if (!number.equals(account().getString("phone", ""))
+                                  || !hash(account().getString("salt", ""), pass).equals(account().getString("hash", ""))) {
+                              int fails = account().getInt("fails", 0) + 1;
+                              account().edit().putInt("fails", fails % 5)
+                                      .putLong("until", fails >= 5 ? System.currentTimeMillis() + 60000 : 0).apply();
+                              toast(fails >= 5 ? "Too many tries. Locked for 60 seconds"
+                                      : "Wrong number or password. " + (5 - fails) + " tries left");
+                              return;
+                          }
+                          account().edit().putBoolean("in", true).putInt("fails", 0).apply();
+                      }
+                      root.removeView(page);
+                      open(tab);
+                  });
+                  other.setOnClickListener(v -> {
+                      if (!create) {
+                          new android.app.AlertDialog.Builder(this).setTitle("New account?")
+                                  .setMessage("This phone keeps one account. Creating a new one erases the old profile.")
+                                  .setPositiveButton("Continue", (d, w) -> { root.removeView(page); showAuth(root, true); })
+                                  .setNegativeButton("Cancel", null).show();
+                          return;
+                      }
+                      if (!account().contains("hash")) { toast("No account on this phone yet"); return; }
+                      root.removeView(page);
+                      showAuth(root, false);
+                  });
+                  root.addView(page);
+
+                  // card slides up, logo pulses in
+                  card.setTranslationY(dp(120));
+                  card.setAlpha(0f);
+                  card.animate().translationY(0f).alpha(1f).setDuration(600).setStartDelay(150);
+                  logo.setScaleX(0.4f);
+                  logo.setScaleY(0.4f);
+                  logo.animate().scaleX(1f).scaleY(1f).setDuration(700)
+                          .setInterpolator(new android.view.animation.OvershootInterpolator());
+              }
+
+              private void showSplash(FrameLayout root, LinearLayout box) {
+                  for (int i = 0; i < box.getChildCount(); i++) box.getChildAt(i).setAlpha(0f);
+
+                  LinearLayout splash = column();
+                  splash.setGravity(Gravity.CENTER);
+                  splash.setBackground(new GoldBackground());
+                  splash.setClickable(true);
+
+                  ImageView logo = new ImageView(this);
+                  logo.setImageResource(R.drawable.icon);
+                  logo.setBackground(shape(DARK, 36, GOLD));
+                  logo.setClipToOutline(true);
+                  splash.addView(logo, new LinearLayout.LayoutParams(dp(150), dp(150)));
+                  TextView name = text("VIRAT GOLD", 40, GOLD, true);
+                  TextView line = text("STRONGER EVERY DAY", 15, WHITE, true);
+                  add(splash, name, 24);
+                  add(splash, line, 8);
+                  add(splash, text("Developed by SANI", 12, GREY, false), 40);
+                  root.addView(splash);
+
+                  // logo spins in, then the name rises
+                  logo.setScaleX(0f);
+                  logo.setScaleY(0f);
+                  logo.setRotation(-180f);
+                  logo.animate().scaleX(1f).scaleY(1f).rotation(0f).setDuration(900)
+                          .setInterpolator(new android.view.animation.OvershootInterpolator());
+                  TextView[] words = {name, line};
+                  for (int i = 0; i < words.length; i++) {
+                      words[i].setAlpha(0f);
+                      words[i].setTranslationY(dp(40));
+                      words[i].animate().alpha(1f).translationY(0f).setStartDelay(600 + i * 250L).setDuration(500);
+                  }
+
+                  splash.postDelayed(() -> splash.animate().alpha(0f).setDuration(400).withEndAction(() -> {
+                      root.removeView(splash);
+                      for (int i = 0; i < box.getChildCount(); i++) {
+                          android.view.View child = box.getChildAt(i);
+                          child.setTranslationY(dp(60));
+                          child.animate().alpha(1f).translationY(0f).setStartDelay(i * 60L).setDuration(400);
+                      }
+                  }), 2000);
+              }
+
+              private void loadNotice() {
+                  new Thread(() -> {
+                      try {
+                          java.net.HttpURLConnection link =
+                                  (java.net.HttpURLConnection) new java.net.URL(NOTICE_URL).openConnection();
+                          link.setConnectTimeout(8000);
+                          link.setReadTimeout(8000);
+                          if (link.getResponseCode() != 200) return;
+                          StringBuilder all = new StringBuilder();
+                          try (java.io.BufferedReader in = new java.io.BufferedReader(
+                                  new java.io.InputStreamReader(link.getInputStream(), "UTF-8"))) {
+                              String line;
+                              while ((line = in.readLine()) != null && all.length() < 1000) all.append(line).append('\n');
+                          }
+                          String message = all.toString().trim();
+                          // saved first, so a reset after logout keeps the latest message
+                          account().edit().putString("notice", message).apply();
+                          runOnUiThread(() -> showNotice(message));
+                      } catch (Exception e) {
+                          // no internet: the last saved message stays on screen
+                      }
+                  }).start();
+              }
+
+              @Override
+              protected void onResume() {
+                  super.onResume();
+                  loadNotice();
+              }
+
+              private void paint(LinearLayout card, boolean selected) {
+                  card.setBackground(shape(selected ? GOLD : 0xFF1C1C1C, 18, GOLD));
+                  for (int i = 0; i < card.getChildCount(); i++) {
+                      ((TextView) card.getChildAt(i)).setTextColor(selected ? DARK : i == 1 ? WHITE : GOLD);
+                  }
+              }
+
+              private void toast(String message) {
+                  Toast.makeText(this, message, Toast.LENGTH_LONG).show();
+              }
+
+              private LinearLayout plan(String name, String price, String note, boolean best) {
+                  LinearLayout card = column();
+                  card.setBackground(shape(best ? GOLD : 0xFF1C1C1C, 18, GOLD));
+                  card.setPadding(dp(8), dp(18), dp(8), dp(18));
+                  add(card, text(name, 14, best ? DARK : GREY, true), 0);
+                  add(card, text(price, 30, best ? DARK : WHITE, true), 4);
+                  add(card, text(note, 13, best ? DARK : GOLD, false), 4);
+                  return card;
+              }
+
+              private LinearLayout column() {
+                  LinearLayout l = new LinearLayout(this);
+                  l.setOrientation(LinearLayout.VERTICAL);
+                  return l;
+              }
+
+              private TextView text(String value, int size, int color, boolean bold) {
+                  TextView t = new TextView(this);
+                  t.setText(value);
+                  t.setTextSize(size);
+                  t.setTextColor(color);
+                  t.setGravity(Gravity.CENTER);
+                  if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+                  return t;
+              }
+
+              private void add(LinearLayout parent, android.view.View child, int top) {
+                  LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+                  p.topMargin = dp(top);
+                  parent.addView(child, p);
+              }
+
+              private LinearLayout.LayoutParams half(int left) {
+                  LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -1, 1);
+                  p.leftMargin = dp(left);
+                  return p;
+              }
+
+              private GradientDrawable shape(int fill, int radius, int border) {
+                  GradientDrawable g = new GradientDrawable();
+                  g.setColor(fill);
+                  g.setCornerRadius(dp(radius));
+                  g.setStroke(dp(1), border);
+                  return g;
+              }
+
+              private int dp(int v) {
+                  return (int) (v * getResources().getDisplayMetrics().density);
+              }
+
+              // ---------- navigation ----------
+
+              private void open(int which) {
+                  tab = which;
+                  content.removeAllViews();
+                  notice = null;
+                  LinearLayout top = new LinearLayout(this);
+                  top.setGravity(Gravity.CENTER_VERTICAL);
+                  TextView brand = text("VIRAT GOLD", 26, GOLD, true);
+                  brand.setGravity(Gravity.START);
+                  top.addView(brand, new LinearLayout.LayoutParams(0, -2, 1));
+                  TextView badge = text(TABS[which].toUpperCase(), 11, DARK, true);
+                  badge.setBackground(shape(GOLD, 20, GOLD));
+                  badge.setPadding(dp(12), dp(5), dp(12), dp(5));
+                  top.addView(badge);
+                  add(content, top, 0);
+
+                  if (which == 0) home();
+                  else if (which == 1) routines();
+                  else if (which == 2) library();
+                  else if (which == 3) recovery();
+                  else profile();
+                  pager.scrollTo(0, 0);
+
+                  bar.removeAllViews();
+                  for (int i = 0; i < TABS.length; i++) {
+                      int target = i;
+                      LinearLayout item = column();
+                      TextView icon = text(ICONS[i], 19, WHITE, false);
+                      icon.setBackground(shape(i == which ? 0xFF4A3A08 : 0x00000000, 18, i == which ? GOLD : 0x00000000));
+                      icon.setPadding(dp(10), dp(4), dp(10), dp(4));
+                      item.addView(icon, new LinearLayout.LayoutParams(-2, -2));
+                      ((LinearLayout.LayoutParams) icon.getLayoutParams()).gravity = Gravity.CENTER;
+                      add(item, text(TABS[i], 11, i == which ? GOLD : GREY, i == which), 3);
+                      item.setOnClickListener(v -> open(target));
+                      bar.addView(item, new LinearLayout.LayoutParams(0, -2, 1));
+                  }
+              }
+
+              // ---------- small building blocks ----------
+
+              private LinearLayout panel(int top) {
+                  LinearLayout p = column();
+                  p.setBackground(shape(PANEL, 22, EDGE));
+                  p.setPadding(dp(14), dp(14), dp(14), dp(16));
+                  add(content, p, top);
+                  return p;
+              }
+
+              private TextView left(String value, int size, int color, boolean bold) {
+                  TextView t = text(value, size, color, bold);
+                  t.setGravity(Gravity.START);
+                  return t;
+              }
+
+              private TextView chip(String label, boolean on) {
+                  TextView t = text(label, 13, on ? DARK : WHITE, true);
+                  t.setBackground(shape(on ? GOLD : PANEL, 30, on ? GOLD : EDGE));
+                  t.setPadding(dp(14), dp(8), dp(14), dp(8));
+                  return t;
+              }
+
+              private void go(String action, String address, String problem) {
+                  try {
+                      startActivity(new Intent(action, Uri.parse(address)));
+                  } catch (Exception e) {
+                      toast(problem);
+                  }
+              }
+
+              private android.view.View art(android.graphics.drawable.Drawable picture) {
+                  android.view.View v = new android.view.View(this);
+                  v.setBackground(picture);
+                  return v;
+              }
+
+              private int today() {
+                  return java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) - 1;
+              }
+
+              private String date(java.util.Calendar c) {
+                  return new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(c.getTime());
+              }
+
+              // {name, reps} for every exercise of one day
+              private java.util.List<String[]> exercises(int day) {
+                  java.util.List<String[]> list = new java.util.ArrayList<>();
+                  String[] lines = plans[day].split("\n");
+                  for (int k = 1; k < lines.length; k++) {
+                      if (lines[k].trim().isEmpty()) continue;
+                      String[] part = lines[k].split(": ", 2);
+                      String reps = part.length > 1 ? part[1] : "";
+                      if (reps.contains("/")) reps = "Reps: " + reps.replace("/", " / ");
+                      list.add(new String[]{part[0], reps});
+                  }
+                  return list;
+              }
+
+              private String title(int day) {
+                  return plans[day].split("\n")[0];
+              }
+
+              private LinearLayout row(int day, String name, String reps) {
+                  LinearLayout r = new LinearLayout(this);
+                  r.setGravity(Gravity.CENTER_VERTICAL);
+                  r.addView(art(new Athlete(name, day)), new LinearLayout.LayoutParams(dp(72), dp(72)));
+                  LinearLayout words = column();
+                  words.setPadding(dp(12), 0, dp(6), 0);
+                  words.addView(left(name, 16, WHITE, true));
+                  words.addView(left(reps, 13, GREY, false));
+                  words.addView(left(MUSCLES[day], 12, GOLD, true));
+                  r.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
+                  r.addView(art(new Body(day, RED, day == 2 || day == 6)), new LinearLayout.LayoutParams(dp(40), dp(72)));
+                  r.setOnClickListener(v -> detail(day, name, reps));
+                  return r;
+              }
+
+              private android.app.Dialog sheet(LinearLayout list) {
+                  android.app.Dialog d = new android.app.Dialog(this, android.R.style.Theme_Material_NoActionBar);
+                  list.setPadding(dp(18), dp(28), dp(18), dp(24));
+                  ScrollView s = new ScrollView(this);
+                  s.setBackground(new GoldBackground());
+                  s.addView(list);
+                  d.setContentView(s);
+                  d.show();
+                  return d;
+              }
+
+              private void detail(int day, String name, String reps) {
+                  LinearLayout list = column();
+                  add(list, text(name, 26, WHITE, true), 0);
+                  LinearLayout.LayoutParams big = new LinearLayout.LayoutParams(dp(240), dp(240));
+                  big.gravity = Gravity.CENTER;
+                  big.topMargin = dp(20);
+                  list.addView(art(new Athlete(name, day)), big);
+                  add(list, text("Main muscle: " + MUSCLES[day], 17, GOLD, true), 18);
+                  add(list, text(reps, 16, WHITE, false), 6);
+                  add(list, text("Start light, keep good form, and ask your trainer if unsure. Stop if you feel sharp pain.", 14, GREY, false), 14);
+                  TextView close = pill("Back", false);
+                  add(list, close, 24);
+                  android.app.Dialog d = sheet(list);
+                  close.setOnClickListener(v -> d.dismiss());
+              }
+
+              private void routine(int day) {
+                  LinearLayout list = column();
+                  add(list, text(DAYS[day], 13, GOLD, true), 0);
+                  add(list, text(title(day), 28, WHITE, true), 4);
+                  for (String[] e : exercises(day)) add(list, row(day, e[0], e[1]), 18);
+                  TextView begin = pill("\u26A1  Start Workout", true);
+                  add(list, begin, 24);
+                  TextView close = pill("Back", false);
+                  add(list, close, 10);
+                  android.app.Dialog d = sheet(list);
+                  begin.setOnClickListener(v -> startWorkout(day));
+                  close.setOnClickListener(v -> d.dismiss());
+              }
+
+              private void startWorkout(int day) {
+                  if (day == 0) { toast("Today is a rest day"); return; }
+                  LinearLayout list = column();
+                  add(list, text(title(day), 26, WHITE, true), 0);
+                  Chronometer clock = new Chronometer(this);
+                  clock.setTextSize(46);
+                  clock.setTextColor(GOLD);
+                  clock.setGravity(Gravity.CENTER);
+                  add(list, clock, 10);
+                  add(list, text("Tick each exercise when you finish it", 13, GREY, false), 4);
+                  java.util.List<CheckBox> boxes = new java.util.ArrayList<>();
+                  for (String[] e : exercises(day)) {
+                      CheckBox done = new CheckBox(this);
+                      done.setText(e[0] + "\n" + e[1]);
+                      done.setTextSize(15);
+                      done.setTextColor(WHITE);
+                      done.setBackground(shape(PANEL, 16, EDGE));
+                      done.setPadding(dp(12), dp(12), dp(12), dp(12));
+                      boxes.add(done);
+                      add(list, done, 10);
+                  }
+                  TextView finish = pill("Finish Workout", true);
+                  add(list, finish, 22);
+                  TextView cancel = pill("Cancel", false);
+                  add(list, cancel, 10);
+                  android.app.Dialog d = sheet(list);
+                  clock.start();
+                  cancel.setOnClickListener(v -> d.dismiss());
+                  finish.setOnClickListener(v -> {
+                      boolean any = false;
+                      for (CheckBox b : boxes) any = any || b.isChecked();
+                      if (!any) { toast("Tick at least one exercise first"); return; }
+                      java.util.Set<String> dates = new java.util.HashSet<>(
+                              account().getStringSet("dates", new java.util.HashSet<String>()));
+                      dates.add(date(java.util.Calendar.getInstance()));
+                      account().edit().putStringSet("dates", dates)
+                              .putInt("total", account().getInt("total", 0) + 1)
+                              .putLong("last" + day, System.currentTimeMillis()).apply();
+                      toast("Great work! Time: " + clock.getText());
+                      d.dismiss();
+                      open(tab);
+                  });
+              }
+
+              // ---------- Home ----------
+
+              private void home() {
+                  int day = today();
+                  add(content, left("Hello, " + account().getString("name", "Champion") + " \uD83D\uDC4B", 15, GREY, false), 4);
+
+                  notice = text("", 15, WHITE, false);
+                  notice.setBackground(shape(0xF22A2108, 18, GOLD));
+                  notice.setPadding(dp(16), dp(14), dp(16), dp(14));
+                  add(content, notice, 14);
+                  showNotice(account().getString("notice", ""));
+
+                  LinearLayout hero = panel(14);
+                  hero.setBackground(shape(PANEL, 22, GOLD));
+                  hero.addView(left("TODAY'S WORKOUT", 12, GOLD, true));
+                  hero.addView(left(title(day), 24, WHITE, true));
+                  if (day == 0) {
+                      add(hero, left("Relax and do light stretching.", 14, GREY, false), 6);
+                  } else {
+                      add(hero, strip(day), 12);
+                      TextView begin = pill("\u26A1  Start Workout", true);
+                      begin.setOnClickListener(v -> startWorkout(day));
+                      add(hero, begin, 14);
+                  }
+
+                  LinearLayout member = panel(14);
+                  member.addView(left("MEMBERSHIP", 12, GOLD, true));
+                  LinearLayout fees = new LinearLayout(this);
+                  LinearLayout one = plan("1 MONTH", "\u20B91200", "Tap to select", false);
+                  LinearLayout three = plan("3 MONTHS", "\u20B92100", "\u2B50 Save \u20B91500", false);
+                  fees.addView(one, half(0));
+                  fees.addView(three, half(10));
+                  add(member, fees, 10);
+                  if (amount == 1200) paint(one, true);
+                  if (amount == 2100) paint(three, true);
+                  one.setOnClickListener(v -> {
+                      months = 1; amount = 1200;
+                      account().edit().putString("plan", "1 Month - \u20B91200").apply();
+                      paint(one, true); paint(three, false);
+                  });
+                  three.setOnClickListener(v -> {
+                      months = 3; amount = 2100;
+                      account().edit().putString("plan", "3 Months - \u20B92100").apply();
+                      paint(one, false); paint(three, true);
+                  });
+                  TextView pay = pill("\uD83D\uDCB3  Pay with UPI", true);
+                  pay.setOnClickListener(v -> pay());
+                  add(member, pay, 12);
+
+                  LinearLayout time = panel(14);
+                  time.addView(left("GYM TIMING", 12, GOLD, true));
+                  add(time, left("\u2600\uFE0F  Morning: 5:00 - 10:00 AM", 16, WHITE, true), 10);
+                  add(time, left("\uD83C\uDF19  Evening: 4:00 - 6:00 PM", 16, WHITE, true), 8);
+
+                  TextView join = pill("Join on WhatsApp  \u27A4", true);
+                  join.setBackground(shape(0xFF25D366, 40, 0xFF25D366));
+                  join.setOnClickListener(v -> go(Intent.ACTION_VIEW, "https://wa.me/919005189167?text="
+                          + Uri.encode("Hello, I want to join Virat Gold Gym."
+                          + (amount == 0 ? "" : " Plan: " + months + " month, Rs " + amount)), "WhatsApp or browser not found"));
+                  add(content, join, 18);
+                  TextView call = pill("\uD83D\uDCDE  Call Us", false);
+                  call.setOnClickListener(v -> go(Intent.ACTION_DIAL, "tel:+919005189167", "No dialer found"));
+                  add(content, call, 10);
+
+                  TextView support = text("Support: 6307284711 (tap to call)\nDeveloped by SANI", 13, GREY, false);
+                  support.setOnClickListener(v -> go(Intent.ACTION_DIAL, "tel:+916307284711", "No dialer found"));
+                  add(content, support, 22);
+              }
+
+              private void pay() {
+                  if (amount == 0) { toast("Please choose a membership first"); return; }
+                  Uri uri = new Uri.Builder().scheme("upi").authority("pay")
+                          .appendQueryParameter("pa", UPI_ID)
+                          .appendQueryParameter("pn", "Virat Gold Gym")
+                          .appendQueryParameter("am", amount + ".00")
+                          .appendQueryParameter("cu", "INR")
+                          .appendQueryParameter("tn", months + " month membership").build();
+                  try {
+                      startActivity(Intent.createChooser(new Intent(Intent.ACTION_VIEW, uri), "Pay with"));
+                  } catch (Exception e) {
+                      toast("No UPI app found");
+                  }
+              }
+
+              private void showNotice(String message) {
+                  if (notice == null) return;
+                  notice.setText("\uD83D\uDCE2  MESSAGE FROM THE GYM\n\n" + message);
+                  notice.setVisibility(message.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+              }
+
+              // ---------- Routines ----------
+
+              private HorizontalScrollView strip(int day) {
+                  LinearLayout line = new LinearLayout(this);
+                  for (String[] e : exercises(day)) {
+                      android.view.View picture = art(new Athlete(e[0], day));
+                      picture.setOnClickListener(v -> detail(day, e[0], e[1]));
+                      LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(dp(68), dp(68));
+                      size.rightMargin = dp(8);
+                      line.addView(picture, size);
+                  }
+                  HorizontalScrollView s = new HorizontalScrollView(this);
+                  s.setHorizontalScrollBarEnabled(false);
+                  s.addView(line);
+                  return s;
+              }
+
+              private void routines() {
+                  add(content, left("Your 6 day plan", 15, GREY, false), 4);
+                  for (int k = 1; k <= 6; k++) {
+                      int day = k;
+                      LinearLayout card = panel(14);
+                      if (day == today()) card.setBackground(shape(PANEL, 22, GOLD));
+                      LinearLayout top = new LinearLayout(this);
+                      top.setGravity(Gravity.CENTER_VERTICAL);
+                      top.addView(art(new Body(day, RED, day == 2 || day == 6)), new LinearLayout.LayoutParams(dp(44), dp(78)));
+                      LinearLayout words = column();
+                      words.setPadding(dp(12), 0, dp(8), 0);
+                      words.addView(left(DAYS[day] + (day == today() ? "  \u2022  TODAY" : ""), 11, GOLD, true));
+                      words.addView(left(title(day), 19, WHITE, true));
+                      words.addView(left(exercises(day).size() + " exercises  \u203A", 13, GREY, false));
+                      top.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
+                      TextView begin = chip("\u25B6 Start", true);
+                      begin.setOnClickListener(v -> startWorkout(day));
+                      top.addView(begin);
+                      top.setOnClickListener(v -> routine(day));
+                      card.addView(top);
+                      add(card, strip(day), 12);
+                  }
+              }
+
+              // ---------- Exercise library ----------
+
+              private String query = "";
+              private int filter = 0;
+
+              private void library() {
+                  EditText search = new EditText(this);
+                  search.setHint("\uD83D\uDD0D  Search exercises");
+                  search.setSingleLine(true);
+                  search.setText(query);
+                  search.setTextColor(WHITE);
+                  search.setHintTextColor(GREY);
+                  search.setBackground(shape(PANEL, 18, EDGE));
+                  search.setPadding(dp(16), dp(14), dp(16), dp(14));
+                  add(content, search, 14);
+
+                  LinearLayout chips = new LinearLayout(this);
+                  HorizontalScrollView sideways = new HorizontalScrollView(this);
+                  sideways.setHorizontalScrollBarEnabled(false);
+                  sideways.addView(chips);
+                  add(content, sideways, 10);
+                  LinearLayout results = column();
+                  add(content, results, 4);
+
+                  java.util.List<TextView> all = new java.util.ArrayList<>();
+                  for (int i = 0; i < MUSCLES.length; i++) {
+                      int choice = i;
+                      TextView c = chip(i == 0 ? "All" : MUSCLES[i], filter == i);
+                      all.add(c);
+                      c.setOnClickListener(v -> {
+                          filter = choice;
+                          for (int k = 0; k < all.size(); k++) {
+                              all.get(k).setBackground(shape(k == filter ? GOLD : PANEL, 30, k == filter ? GOLD : EDGE));
+                              all.get(k).setTextColor(k == filter ? DARK : WHITE);
+                          }
+                          list(results);
+                      });
+                      LinearLayout.LayoutParams gap = new LinearLayout.LayoutParams(-2, -2);
+                      gap.rightMargin = dp(8);
+                      chips.addView(c, gap);
+                  }
+                  search.addTextChangedListener(new android.text.TextWatcher() {
+                      @Override
+                      public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+
+                      @Override
+                      public void onTextChanged(CharSequence s, int start, int before, int count) {
+                          query = s.toString();
+                          list(results);
+                      }
+
+                      @Override
+                      public void afterTextChanged(android.text.Editable s) { }
+                  });
+                  list(results);
+              }
+
+              private void list(LinearLayout results) {
+                  results.removeAllViews();
+                  int found = 0;
+                  for (int day = 1; day <= 6; day++) {
+                      if (filter != 0 && filter != day) continue;
+                      for (String[] e : exercises(day)) {
+                          if (!e[0].toLowerCase().contains(query.trim().toLowerCase())) continue;
+                          LinearLayout card = column();
+                          card.setBackground(shape(PANEL, 20, EDGE));
+                          card.setPadding(dp(10), dp(10), dp(10), dp(10));
+                          card.addView(row(day, e[0], e[1]));
+                          add(results, card, 10);
+                          found++;
+                      }
+                  }
+                  if (found == 0) add(results, text("No exercise found", 15, GREY, false), 30);
+              }
+
+              // ---------- Recovery ----------
+
+              // Rough estimate: a muscle counts as fresh 48 hours after its workout
+              private int recovery(int muscle) {
+                  long last = account().getLong("last" + muscle, 0);
+                  if (last == 0) return 100;
+                  long percent = (System.currentTimeMillis() - last) * 100 / (48L * 60 * 60 * 1000);
+                  return (int) Math.max(0, Math.min(100, percent));
+              }
+
+              private int shade(int percent) {
+                  return percent >= 100 ? GREEN : percent >= 50 ? 0xFFFFB020 : RED;
+              }
+
+              private void recovery() {
+                  add(content, left("Based on workouts you finish in this app", 14, GREY, false), 4);
+                  LinearLayout figures = panel(14);
+                  LinearLayout pair = new LinearLayout(this);
+                  int[] colors = new int[7];
+                  for (int i = 1; i <= 6; i++) colors[i] = shade(recovery(i));
+                  pair.addView(art(new Body(colors, false)), new LinearLayout.LayoutParams(0, dp(280), 1));
+                  pair.addView(art(new Body(colors, true)), new LinearLayout.LayoutParams(0, dp(280), 1));
+                  figures.addView(pair);
+                  add(figures, text("FRONT                                BACK", 11, GREY, true), 6);
+                  add(figures, text("\uD83D\uDD34 Tired    \uD83D\uDFE0 Recovering    \uD83D\uDFE2 Fresh", 12, WHITE, false), 10);
+
+                  for (int i = 1; i <= 6; i++) {
+                      int muscle = i;
+                      int percent = recovery(i);
+                      LinearLayout card = panel(10);
+                      LinearLayout line = new LinearLayout(this);
+                      line.setGravity(Gravity.CENTER_VERTICAL);
+                      line.addView(art(new Body(i, shade(percent), i == 2 || i == 6)), new LinearLayout.LayoutParams(dp(34), dp(60)));
+                      LinearLayout words = column();
+                      words.setPadding(dp(14), 0, 0, 0);
+                      words.addView(left(MUSCLES[i], 17, WHITE, true));
+                      ProgressBar meter = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+                      meter.setMax(100);
+                      meter.setProgress(percent);
+                      meter.setProgressTintList(android.content.res.ColorStateList.valueOf(shade(percent)));
+                      words.addView(meter, new LinearLayout.LayoutParams(-1, dp(14)));
+                      line.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
+                      TextView value = text(percent + "%", 18, shade(percent), true);
+                      value.setPadding(dp(12), 0, 0, 0);
+                      line.addView(value);
+                      line.setOnClickListener(v -> routine(muscle));
+                      card.addView(line);
+                  }
+              }
+
+              // ---------- Account ----------
+
+              private void profile() {
+                  String full = account().getString("name", "Member");
+                  TextView avatar = text(full.isEmpty() ? "M" : full.substring(0, 1).toUpperCase(), 38, DARK, true);
+                  avatar.setBackground(shape(GOLD, 48, WHITE));
+                  LinearLayout.LayoutParams round = new LinearLayout.LayoutParams(dp(90), dp(90));
+                  round.gravity = Gravity.CENTER;
+                  round.topMargin = dp(16);
+                  content.addView(avatar, round);
+                  add(content, text(full, 24, WHITE, true), 8);
+                  add(content, text(account().getString("phone", "") + "\nSelected plan: " + account().getString("plan", "None")
+                          + " (payment is confirmed by the gym)", 13, GREY, false), 2);
+
+                  java.util.Set<String> dates = account().getStringSet("dates", new java.util.HashSet<String>());
+                  java.util.Calendar c = java.util.Calendar.getInstance();
+                  c.add(java.util.Calendar.DAY_OF_MONTH, -today());
+                  LinearLayout week = new LinearLayout(this);
+                  int count = 0;
+                  for (int i = 0; i < 7; i++) {
+                      boolean done = dates.contains(date(c));
+                      if (done) count++;
+                      LinearLayout one = column();
+                      one.addView(text(DAYS[i].substring(0, 3), 10, GREY, true));
+                      TextView number = text(done ? "\u2713" : String.valueOf(c.get(java.util.Calendar.DAY_OF_MONTH)), 14,
+                              done ? DARK : WHITE, true);
+                      number.setBackground(shape(done ? GOLD : DARK, 17, i == today() ? GOLD : EDGE));
+                      LinearLayout.LayoutParams dot = new LinearLayout.LayoutParams(dp(34), dp(34));
+                      dot.gravity = Gravity.CENTER;
+                      dot.topMargin = dp(6);
+                      number.setGravity(Gravity.CENTER);
+                      one.addView(number, dot);
+                      week.addView(one, new LinearLayout.LayoutParams(0, -2, 1));
+                      c.add(java.util.Calendar.DAY_OF_MONTH, 1);
+                  }
+
+                  LinearLayout stats = new LinearLayout(this);
+                  String[][] boxes = {{String.valueOf(account().getInt("total", 0)), "Workouts"},
+                          {count + "/6", "This week"}, {account().getString("weight", "-"), "Weight kg"}};
+                  for (int i = 0; i < boxes.length; i++) {
+                      LinearLayout b = column();
+                      b.setBackground(shape(PANEL, 18, EDGE));
+                      b.setPadding(dp(6), dp(12), dp(6), dp(12));
+                      b.addView(text(boxes[i][0], 22, GOLD, true));
+                      b.addView(text(boxes[i][1], 11, GREY, false));
+                      stats.addView(b, half(i == 0 ? 0 : 8));
+                  }
+                  add(content, stats, 16);
+
+                  LinearLayout calendar = panel(12);
+                  calendar.addView(left("THIS WEEK", 12, GOLD, true));
+                  add(calendar, week, 10);
+
+                  LinearLayout progress = panel(12);
+                  progress.addView(left("WEIGHT PROGRESS", 12, GOLD, true));
+                  add(progress, art(new Graph(account().getString("history", ""))), 8);
+                  progress.getChildAt(1).getLayoutParams().height = dp(130);
+                  EditText kg = field(progress, "Today's weight (kg)",
+                          android.text.InputType.TYPE_CLASS_NUMBER | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+                  EditText cm = field(progress, "Height (cm) for BMI", android.text.InputType.TYPE_CLASS_NUMBER);
+                  cm.setText(account().getString("height", ""));
+                  TextView bmi = text(account().getString("bmi", ""), 15, WHITE, true);
+                  add(progress, bmi, 8);
+                  TextView log = pill("Save Weight", true);
+                  log.setOnClickListener(v -> {
+                      try {
+                          double w = Double.parseDouble(kg.getText().toString());
+                          if (w < 20 || w > 300) throw new NumberFormatException();
+                          String history = account().getString("history", "");
+                          history = history.isEmpty() ? String.valueOf(w) : history + "," + w;
+                          String[] points = history.split(",");
+                          if (points.length > 12) history = history.substring(history.indexOf(',') + 1);
+                          String result = "";
+                          if (!cm.getText().toString().isEmpty()) {
+                              double h = Double.parseDouble(cm.getText().toString()) / 100;
+                              if (h < 1 || h > 2.5) throw new NumberFormatException();
+                              double value = w / (h * h);
+                              String kind = value < 18.5 ? "Underweight" : value < 25 ? "Normal" : value < 30 ? "Overweight" : "Obese";
+                              result = String.format(java.util.Locale.US, "BMI: %.1f (%s), estimate for adults", value, kind);
+                          }
+                          account().edit().putString("history", history).putString("weight", String.valueOf(w))
+                                  .putString("height", cm.getText().toString()).putString("bmi", result).apply();
+                          open(4);
+                      } catch (NumberFormatException e) {
+                          toast("Enter a valid weight and height");
+                      }
+                  });
+                  add(progress, log, 10);
+
+                  LinearLayout about = panel(12);
+                  about.addView(left("MY DETAILS", 12, GOLD, true));
+                  EditText age = field(about, "Age", android.text.InputType.TYPE_CLASS_NUMBER);
+                  EditText goal = field(about, "Fitness goal (e.g. muscle gain)", android.text.InputType.TYPE_CLASS_TEXT);
+                  age.setText(account().getString("age", ""));
+                  goal.setText(account().getString("goal", ""));
+                  TextView save = pill("Save Details", false);
+                  save.setOnClickListener(v -> {
+                      account().edit().putString("age", age.getText().toString())
+                              .putString("goal", goal.getText().toString()).apply();
+                      toast("Saved");
+                  });
+                  add(about, save, 12);
+
+                  // Shown to the owner and developer; GitHub login is what actually protects sending
+                  String mobile = account().getString("phone", "");
+                  if (mobile.equals("9005189167") || mobile.equals("6307284711")) {
+                      TextView send = pill("\uD83D\uDCE2  Send Message to Members", true);
+                      send.setOnClickListener(v -> go(Intent.ACTION_VIEW,
+                              "https://github.com/sunnykumar5454545-ops/viratgold-notice/edit/main/notice.txt", "No browser found"));
+                      add(content, send, 18);
+                  }
+                  TextView out = pill("Log Out", false);
+                  out.setOnClickListener(v -> {
+                      account().edit().putBoolean("in", false).apply();
+                      showAuth(root, false);
+                  });
+                  add(content, out, 12);
+              }
+
+              // ---------- original drawings ----------
+
+              private abstract static class Picture extends android.graphics.drawable.Drawable {
+                  final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+                  void line(Canvas c, int color, float width, float... xy) {
+                      p.setShader(null);
+                      p.setColor(color);
+                      p.setStrokeWidth(width);
+                      p.setStrokeCap(Paint.Cap.ROUND);
+                      for (int i = 0; i + 3 < xy.length; i += 2) c.drawLine(xy[i], xy[i + 1], xy[i + 2], xy[i + 3], p);
+                  }
+
+                  void dot(Canvas c, int color, float x, float y, float r) {
+                      p.setShader(null);
+                      p.setColor(color);
+                      c.drawCircle(x, y, r, p);
+                  }
+
+                  @Override
+                  public void setAlpha(int alpha) { p.setAlpha(alpha); }
+
+                  @Override
+                  public void setColorFilter(android.graphics.ColorFilter filter) { p.setColorFilter(filter); }
+
+                  @Override
+                  public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+              }
+
+              // Exercise card: an athlete in the matching pose, trained muscle in red
+              private static class Athlete extends Picture {
+                  private final String n;
+                  private final int day;
+
+                  Athlete(String name, int d) { n = name; day = d; }
+
+                  private boolean has(String... words) {
+                      for (String w : words) if (n.contains(w)) return true;
+                      return false;
+                  }
+
+                  @Override
+                  public void draw(Canvas c) {
+                      c.save();
+                      float s = getBounds().width() / 100f;
+                      c.scale(s, s);
+                      p.setShader(new android.graphics.LinearGradient(0, 0, 100, 100, 0xFFFFF4CC, 0xFFD9A520,
+                              android.graphics.Shader.TileMode.CLAMP));
+                      c.drawRoundRect(0, 0, 100, 100, 20, 20, p);
+                      int skin = 0xFF26222E, iron = 0xFF7A5200;
+                      int torso = day <= 3 && day != 3 ? RED : skin, legs = day == 3 ? RED : skin;
+                      int arms = day == 5 || day == 6 ? RED : skin;
+
+                      if (has("Push-up", "Dips")) {
+                          line(c, iron, 4, 6, 84, 94, 84);
+                          line(c, legs, 9, 12, 76, 40, 66);
+                          line(c, torso, 15, 40, 64, 68, 50);
+                          line(c, arms, 8, 68, 52, 62, 68, 70, 82);
+                          dot(c, skin, 80, 42, 9);
+                      } else if (has("Bench", "Press", "Fly", "Crossover") && !has("Leg", "Shoulder", "Arnold", "Rope", "Push Down")) {
+                          line(c, iron, 5, 14, 72, 82, 72);
+                          line(c, iron, 5, 24, 72, 24, 88, 72, 72, 72, 88);
+                          dot(c, skin, 18, 60, 9);
+                          line(c, torso, 15, 32, 63, 58, 63);
+                          line(c, legs, 9, 60, 64, 74, 52, 80, 84);
+                          line(c, arms, 8, 40, 60, 46, 46, 44, 30);
+                          line(c, iron, 4, 22, 28, 68, 28);
+                          dot(c, iron, 22, 28, 8);
+                          dot(c, iron, 68, 28, 8);
+                      } else if (has("Squat", "Lunge", "Calf")) {
+                          dot(c, skin, 52, 22, 9);
+                          line(c, torso, 15, 48, 36, 42, 58);
+                          line(c, legs, 10, 42, 60, 66, 64, 58, 88);
+                          line(c, legs, 10, 42, 60, 28, 76, 30, 88);
+                          line(c, arms, 7, 50, 38, 62, 46, 68, 36);
+                          line(c, iron, 4, 20, 34, 84, 34);
+                          dot(c, iron, 18, 34, 9);
+                          dot(c, iron, 84, 34, 9);
+                      } else if (has("Leg")) {
+                          line(c, iron, 5, 16, 34, 30, 74, 46, 74);
+                          dot(c, skin, 20, 26, 9);
+                          line(c, torso, 15, 25, 42, 36, 66);
+                          line(c, legs, 11, 40, 68, 62, 46, 80, 62);
+                          line(c, arms, 7, 28, 46, 40, 58, 36, 68);
+                          line(c, iron, 7, 74, 74, 92, 50);
+                      } else if (has("Pull Down", "Lat Pull", "Face Pull", "Rope", "Push Down", "Overhead")) {
+                          line(c, iron, 4, 14, 10, 86, 10);
+                          line(c, iron, 2, 50, 10, 50, 24);
+                          line(c, iron, 5, 30, 24, 70, 24);
+                          dot(c, skin, 50, 40, 9);
+                          line(c, torso, 16, 50, 54, 50, 66);
+                          line(c, arms, 7, 44, 52, 30, 44, 34, 26);
+                          line(c, arms, 7, 56, 52, 70, 44, 66, 26);
+                          line(c, legs, 9, 48, 70, 34, 74, 34, 90);
+                          line(c, legs, 9, 52, 70, 66, 74, 66, 90);
+                      } else if (has("Row")) {
+                          dot(c, skin, 74, 30, 9);
+                          line(c, torso, 16, 64, 42, 38, 52);
+                          line(c, legs, 10, 38, 56, 46, 72, 36, 88);
+                          line(c, arms, 8, 60, 44, 48, 62, 62, 68);
+                          line(c, iron, 4, 48, 70, 80, 70);
+                          dot(c, iron, 50, 70, 8);
+                          dot(c, iron, 78, 70, 8);
+                      } else {
+                          boolean up = has("Shoulder", "Arnold", "Raise", "Shrug", "Upright");
+                          dot(c, skin, 50, 24, 9);
+                          line(c, torso, 16, 50, 40, 50, 58);
+                          line(c, legs, 9, 46, 62, 40, 90);
+                          line(c, legs, 9, 54, 62, 60, 90);
+                          float hy = up ? 20 : 40, ey = up ? 42 : 56;
+                          line(c, day == 4 ? RED : arms, 8, 41, 39, 28, ey, 27, hy);
+                          line(c, day == 4 ? RED : arms, 8, 59, 39, 72, ey, 73, hy);
+                          line(c, iron, 9, 20, hy, 34, hy);
+                          line(c, iron, 9, 66, hy, 80, hy);
+                      }
+                      c.restore();
+                  }
+              }
+
+              // Front or back body map; each muscle can have its own colour
+              private static class Body extends Picture {
+                  private final int[] tint;
+                  private final boolean back;
+
+                  Body(int[] colors, boolean fromBack) { tint = colors; back = fromBack; }
+
+                  Body(int muscle, int color, boolean fromBack) {
+                      tint = new int[7];
+                      if (muscle > 0) tint[muscle] = color;
+                      back = fromBack;
+                  }
+
+                  private int colour(int muscle) {
+                      return tint[muscle] == 0 ? 0xFF8A879C : tint[muscle];
+                  }
+
+                  private void shape(Canvas c, int color, float... xy) {
+                      android.graphics.Path path = new android.graphics.Path();
+                      path.moveTo(xy[0], xy[1]);
+                      for (int i = 2; i + 1 < xy.length; i += 2) path.lineTo(xy[i], xy[i + 1]);
+                      path.close();
+                      p.setShader(null);
+                      p.setColor(color);
+                      c.drawPath(path, p);
+                  }
+
+                  @Override
+                  public void draw(Canvas c) {
+                      c.save();
+                      float s = Math.min(getBounds().width() / 100f, getBounds().height() / 180f);
+                      c.translate((getBounds().width() - 100 * s) / 2, (getBounds().height() - 180 * s) / 2);
+                      c.scale(s, s);
+                      int base = 0xFF5B586C;
+                      dot(c, base, 50, 16, 12);
+                      line(c, base, 10, 50, 26, 50, 36);
+                      shape(c, base, 30, 36, 70, 36, 64, 68, 62, 92, 38, 92, 36, 68);
+                      if (back) {
+                          shape(c, colour(2), 33, 40, 49, 36, 49, 86, 39, 70);
+                          shape(c, colour(2), 67, 40, 51, 36, 51, 86, 61, 70);
+                      } else {
+                          shape(c, colour(1), 33, 40, 49, 39, 49, 57, 36, 55);
+                          shape(c, colour(1), 67, 40, 51, 39, 51, 57, 64, 55);
+                          for (int i = 0; i < 3; i++) {
+                              line(c, 0xFF8A879C, 6, 46, 63 + i * 9, 46, 65 + i * 9);
+                              line(c, 0xFF8A879C, 6, 54, 63 + i * 9, 54, 65 + i * 9);
+                          }
+                      }
+                      int arm = colour(back ? 6 : 5);
+                      line(c, arm, 12, 24, 48, 19, 70);
+                      line(c, arm, 12, 76, 48, 81, 70);
+                      line(c, base, 9, 18, 76, 14, 100);
+                      line(c, base, 9, 82, 76, 86, 100);
+                      dot(c, colour(4), 28, 42, 9);
+                      dot(c, colour(4), 72, 42, 9);
+                      line(c, colour(3), 16, 42, 98, 39, 132);
+                      line(c, colour(3), 16, 58, 98, 61, 132);
+                      line(c, colour(3), 10, 39, 140, 39, 168);
+                      line(c, colour(3), 10, 61, 140, 61, 168);
+                      c.restore();
+                  }
+              }
+
+              private static class Graph extends Picture {
+                  private final String data;
+
+                  Graph(String history) { data = history; }
+
+                  @Override
+                  public void draw(Canvas c) {
+                      float w = getBounds().width(), h = getBounds().height();
+                      float pad = h * 0.18f;
+                      p.setTextSize(h * 0.11f);
+                      if (data.isEmpty()) {
+                          p.setColor(GREY);
+                          c.drawText("Save your weight to see the graph", pad / 2, h / 2, p);
+                          return;
+                      }
+                      String[] parts = data.split(",");
+                      float[] v = new float[parts.length];
+                      float low = 1000, high = 0;
+                      for (int i = 0; i < parts.length; i++) {
+                          v[i] = Float.parseFloat(parts[i]);
+                          low = Math.min(low, v[i]);
+                          high = Math.max(high, v[i]);
+                      }
+                      float range = Math.max(high - low, 1);
+                      float lastX = 0, lastY = 0;
+                      for (int i = 0; i < v.length; i++) {
+                          float x = v.length == 1 ? w / 2 : pad + (w - 2 * pad) * i / (v.length - 1);
+                          float y = h - pad - (h - 2 * pad) * (v[i] - low) / range;
+                          if (i > 0) line(c, GOLD, h * 0.025f, lastX, lastY, x, y);
+                          dot(c, GOLD, x, y, h * 0.035f);
+                          lastX = x;
+                          lastY = y;
+                      }
+                      p.setColor(WHITE);
+                      c.drawText(parts[parts.length - 1] + " kg", w - pad * 2.6f, pad * 0.7f, p);
+                  }
+              }
+
+              // Midnight background: gold and ember glows with a faint honeycomb
+              private static class GoldBackground extends Picture {
+                  @Override
+                  public void draw(Canvas c) {
+                      float w = getBounds().width(), h = getBounds().height(), r = w / 14f;
+                      p.setShader(new android.graphics.LinearGradient(0, 0, w, h,
+                              new int[]{0xFF07070F, 0xFF120E1C, 0xFF07070F}, null, android.graphics.Shader.TileMode.CLAMP));
+                      p.setStyle(Paint.Style.FILL);
+                      c.drawRect(0, 0, w, h, p);
+                      glow(c, w * 0.95f, h * 0.05f, w * 0.85f, 0x55F5B301);
+                      glow(c, 0, h * 0.55f, w * 0.7f, 0x33FF4D1F);
+                      glow(c, w * 0.8f, h, w * 0.7f, 0x335B3BFF);
+
+                      p.setShader(null);
+                      p.setColor(0x12F5C542);
+                      p.setStyle(Paint.Style.STROKE);
+                      p.setStrokeWidth(2);
+                      float stepX = r * 1.732f, stepY = r * 1.5f;
+                      for (int row = 0; row * stepY < h + r; row++) {
+                          for (float x = (row % 2) * stepX / 2; x < w + r; x += stepX) {
+                              android.graphics.Path hex = new android.graphics.Path();
+                              for (int k = 0; k < 6; k++) {
+                                  double angle = Math.PI / 3 * k + Math.PI / 6;
+                                  float px = x + (float) (r * Math.cos(angle)), py = row * stepY + (float) (r * Math.sin(angle));
+                                  if (k == 0) hex.moveTo(px, py);
+                                  else hex.lineTo(px, py);
+                              }
+                              hex.close();
+                              c.drawPath(hex, p);
+                          }
+                      }
+                      p.setStyle(Paint.Style.FILL);
+                  }
+
+                  private void glow(Canvas c, float x, float y, float r, int color) {
+                      p.setColor(0xFFFFFFFF);
+                      p.setShader(new android.graphics.RadialGradient(x, y, r, color, 0x00000000,
+                              android.graphics.Shader.TileMode.CLAMP));
+                      c.drawCircle(x, y, r, p);
+                  }
+              }
+          }
+          X
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ViratGold-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
